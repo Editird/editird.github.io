@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#121110">
-  <meta name="description" content="用亞洲英文版 SDRB-AE 青眼牌組對 DI01-AE HERO 牌組的全屏練習桌：擲硬幣、洗牌、隨機起手判讀與固定情境課程。">
+  <meta name="description" content="用亞洲英文版 SDRB-AE 青眼牌組自由對打 HERO 電腦。可帶入實體起手，依當下場面規劃、操作與同局重練。">
   <title>青眼決鬥研習所｜全屏練習桌</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -18,6 +18,7 @@
       </a>
       <div class="mode" aria-live="polite"><span id="mode-label"></span><span id="scenario" class="scenario" hidden></span></div>
       <nav class="menu" aria-label="選單">
+        <button type="button" class="duel-entry" id="open-duel">對打電腦</button>
         <button type="button" id="open-opening">開局</button>
         <button type="button" data-dialog="lessons-dialog">課程</button>
         <button type="button" data-dialog="rules-dialog">規則</button>
@@ -46,7 +47,9 @@
       <ol class="phases" id="phases" aria-label="回合階段"></ol>
       <div class="lp lp-you"><span class="lp-emblem" aria-hidden="true">✦</span><span class="lp-text"><small>你的 LP</small><output id="player-lp">8000</output></span></div>
       <button type="button" class="action" id="advance"></button>
+      <button type="button" class="duel-options" id="duel-options" hidden>可用操作</button>
       <button type="button" class="hint-toggle" id="hint-toggle" aria-label="顯示提示">✦ 提示</button>
+      <p class="duel-live" id="duel-live" role="status" hidden></p>
     </aside>
   </div>
 
@@ -54,9 +57,35 @@
   <div id="tip" class="tip" role="status" hidden></div>
   <p class="rotate-hint" id="rotate-hint" hidden>橫放裝置，練習桌會更好操作。<button type="button" id="rotate-dismiss" aria-label="關閉">×</button></p>
 
+  <dialog id="duel-setup" class="overlay duel-overlay" aria-labelledby="duel-setup-title">
+    <div class="overlay-head"><h2 id="duel-setup-title">對打電腦</h2><form method="dialog"><button class="close" aria-label="關閉">×</button></form></div>
+    <div class="duel-dialog-body">
+      <p>用 SDRB-AE 原盒 40 張主牌對戰 HERO 電腦。可以直接帶入你現有的實體手牌。</p>
+      <div class="duel-setup-bar">
+        <label>先後攻 <select id="duel-first"><option value="0">我先攻</option><option value="1">我後攻</option><option value="coin">隨機決定</option></select></label>
+        <button type="button" class="coach-primary" id="duel-random">隨機起手開戰</button>
+        <button type="button" class="coach-secondary" id="duel-resume" hidden>繼續本局</button>
+      </div>
+      <details id="duel-physical">
+        <summary>帶入實體起手</summary>
+        <p>依實際手牌選 5 張。若你後攻而且已抽了第一張，請最後選第 6 張，決鬥會在你的首次抽牌階段抽到它。</p>
+        <div id="duel-picks" class="duel-picks" aria-live="polite"></div>
+        <label class="search duel-search"><span aria-hidden="true">⌕</span><input id="duel-card-search" type="search" placeholder="搜尋中文、英文或卡號" aria-label="搜尋實體起手卡片"></label>
+        <div id="duel-card-picker" class="duel-card-picker"></div>
+        <button type="button" class="coach-primary" id="duel-custom" disabled>用這手牌開戰</button>
+      </details>
+      <details class="duel-scope"><summary>練習版規則範圍</summary><p>涵蓋原盒常用效果、攻守、上級及同步召喚，電腦會召喚、融合和戰鬥。部分卡片的進階裁定和多段連鎖時機仍採簡化。卡片說明會標示已知的特殊限制。</p></details>
+    </div>
+  </dialog>
+
+  <dialog id="duel-action-dialog" class="overlay duel-overlay" aria-labelledby="duel-action-title">
+    <div class="overlay-head"><h2 id="duel-action-title">可用操作</h2><form method="dialog"><button class="close" aria-label="關閉">×</button></form></div>
+    <div id="duel-action-content" class="duel-dialog-body" tabindex="-1"></div>
+  </dialog>
+
   <dialog id="lessons-dialog" class="overlay" aria-labelledby="lessons-title">
     <div class="overlay-head"><h2 id="lessons-title">課程</h2><span id="completion-count"></span><form method="dialog"><button class="close" aria-label="關閉">×</button></form></div>
-    <p class="overlay-lead">每一課都是固定情境：先後攻和手牌已經指定好。實戰的起手是隨機的，可以先到「開局」抽幾手看看。</p>
+    <p class="overlay-lead">課程使用指定手牌一步步示範。想練自己的起手，可以從「對打電腦」開始。</p>
     <div id="lessons" class="lesson-grid"></div>
   </dialog>
 
@@ -65,17 +94,18 @@
     <div class="rules-grid">
       <article><h2>一場決鬥怎麼開始？</h2><p>先用擲硬幣或猜拳決定，贏的一方選擇自己先攻或後攻。雙方洗好主牌組，各抽 5 張，所以起手是隨機的。雙方各有 8000 LP，讓對手的 LP 降到 0 就能獲勝；需要抽牌卻無牌可抽的一方會敗北。</p><p>從 40–60 張的主牌組抽牌。額外牌組最多 15 張，符合條件時可以從中召喚怪獸。這盒固定附 40 張主牌與 2 張同步怪獸。</p></article>
       <article><h2>每回合做什麼？</h2><p>抽牌 → 準備 → 主要一 → 戰鬥 → 主要二 → 結束。先攻的第一回合沒有抽牌，也不能進入戰鬥階段。跳過戰鬥時，直接從主要一進入結束階段。</p><p>先攻可建立干擾並覆蓋陷阱。後攻可以先處理對手場面，再進行攻擊。</p></article>
-      <article><h2>怎麼把怪獸放上場？</h2><p>一般每回合有一次通常召喚或通常覆蓋的機會。4 星以下不用解放，5–6 星通常解放 1 隻，7 星以上通常解放 2 隻。青眼白龍是 8 星，但效果特召時依卡片指示。</p><p>同步召喚要送自己場上表側的協調與指定非協調怪獸去墓地，等級總和須等於同步怪獸。8 星青眼白龍＋1 星協調可以同步召喚 9 星青眼精靈龍。</p></article>
-      <article><h2>魔法、陷阱與連鎖</h2><p>通常魔法多在自己的主要階段發動，處理完會送去墓地。場地魔法放在獨立的場地區。陷阱先覆蓋，通常從下一個回合起才可在合法時機發動。</p><p>對方有優先機會回應你的發動。連鎖建立後，從最後一環往回處理。例子是光之靈堂指定少女，少女接成連鎖 2，先叫出青眼白龍，再處理靈堂送墓的效果。</p></article>
-      <article><h2>怎麼算戰鬥傷害？</h2><p>攻擊表示對攻擊表示時，攻擊力較低的怪獸被戰鬥破壞，其控制者承受差值。攻擊守備表示時比較攻擊力和守備力，防守方通常不受傷害。對手場上沒有怪獸時，通常可以直接攻擊。</p><p>歐尼斯特能在指定的傷害步驟時機把自己從手牌送墓，使交戰的己方光屬性怪獸增加對方怪獸的攻擊力。</p></article>
-      <article><h2>這盒牌先練哪幾招？</h2><p><strong>龍之靈廟＋銀龍的轟咆</strong>　把青眼白龍從牌組送墓，再從墓地特召它。只有一張白龍時，要記住它在哪裡。</p><p><strong>龍之獨裁者＋毀滅的爆裂疾風彈</strong>　先送白龍去墓地特召獨裁者，再捨棄疾風彈並指定墓地的白龍復活。這套展開會保留通常召喚。</p></article>
-      <article><h2>訓練對手用什麼牌？</h2><p>對手使用亞洲英文版 <strong>DUEL-IGNITION DECK HERO（DI01-AE）</strong>：40 張主牌組加 10 張額外牌組（7 隻融合、3 隻連結）。它用低星 HERO 檢索、堆墓和特召，再融合召喚毀滅鳳凰人或閃光新生翼人等大型怪獸。</p><p><strong>小心手坑</strong>　灰流麗能無效「從牌組加入手牌、從牌組特召、從牌組送墓」的效果，例如賢士的檢索或龍之靈廟的送墓。增殖的 G 發動後，你每次特召，對手都抽一張牌。無限泡影能讓你場上一隻表側怪獸的效果失效到回合結束，例如青眼精靈龍。可到<button type="button" class="inline-link" data-dialog="catalog-dialog" data-pool="opponent">卡片圖鑑</button>查看對手全部卡片。</p></article>
+      <article><h2>怎麼把怪獸放上場？</h2><p>一般每回合有一次通常召喚或通常覆蓋的機會。4 星以下不用解放，5–6 星通常解放 1 隻，7 星以上通常解放 2 隻。Blue-Eyes White Dragon 是 8 星，但效果特召時依卡片指示。</p><p>同步召喚要送自己場上表側的協調與指定非協調怪獸去墓地，等級總和須等於同步怪獸。8 星 Blue-Eyes White Dragon＋1 星協調可以同步召喚 9 星 Blue-Eyes Spirit Dragon。</p></article>
+      <article><h2>魔法、陷阱與連鎖</h2><p>通常魔法多在自己的主要階段發動，處理完會送去墓地。場地魔法放在獨立的場地區。陷阱先覆蓋，通常從下一個回合起才可在合法時機發動。</p><p>對方有優先機會回應你的發動。連鎖建立後，從最後一環往回處理。例子是 Mausoleum of White 指定 Maiden with Eyes of Blue，Maiden with Eyes of Blue 接成連鎖 2，先叫出 Blue-Eyes White Dragon，再處理 Mausoleum of White 送墓的效果。</p></article>
+      <article><h2>怎麼算戰鬥傷害？</h2><p>攻擊表示對攻擊表示時，攻擊力較低的怪獸被戰鬥破壞，其控制者承受差值。攻擊守備表示時比較攻擊力和守備力，防守方通常不受傷害。對手場上沒有怪獸時，通常可以直接攻擊。</p><p>Honest 能在指定的傷害步驟時機把自己從手牌送墓，使交戰的己方光屬性怪獸增加對方怪獸的攻擊力。</p></article>
+      <article><h2>這盒牌先練哪幾招？</h2><p><strong>Dragon Shrine＋Silver's Cry</strong>　把 Blue-Eyes White Dragon 從牌組送墓，再從墓地特召它。只有一張 Blue-Eyes White Dragon 時，要記住它在哪裡。</p><p><strong>Dictator of D.＋Burst Stream of Destruction</strong>　先送 Blue-Eyes White Dragon 去墓地特召 Dictator of D.，再捨棄 Burst Stream of Destruction 並指定墓地的 Blue-Eyes White Dragon 復活。這套展開會保留通常召喚。</p></article>
+      <article><h2>訓練對手用什麼牌？</h2><p>對打電腦使用從 <strong>DI01-AE</strong> 選出的 40 張 HERO 練習牌組。它會用低星 HERO 檢索、堆墓、特召，並嘗試融合召喚。開局模擬及卡片圖鑑提供原盒 DI01-AE 的收錄資料。</p></article>
     </div>
     <p class="overlay-links">
       <a href="https://www.yugioh-card.com/asia/zh/play/ocg-rulebook/" target="_blank" rel="noopener noreferrer">OCG 官方規則 ↗</a>
       <a href="https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&amp;pid=5000001286000&amp;request_locale=ae&amp;rp=99999" target="_blank" rel="noopener noreferrer">SDRB-AE 官方卡表 ↗</a>
       <a href="https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&amp;pid=5000001418000&amp;request_locale=ae&amp;rp=99999" target="_blank" rel="noopener noreferrer">DI01-AE 官方卡表 ↗</a>
       <a href="https://www.yugioh-card.com/asia/play/forbidden-and-limited-card-list-ae/" target="_blank" rel="noopener noreferrer">亞洲英文禁限卡表 ↗</a>
+      <a href="https://theygopedia.blogspot.com/2021/03/blue-eyes.html" target="_blank" rel="noopener noreferrer">青眼戰術參考 · The YGO Pedia</a>
     </p>
   </dialog>
 
@@ -101,9 +131,15 @@
   <noscript><p class="no-js">請在瀏覽器啟用 JavaScript，才能使用練習桌。</p></noscript>
   <script src="deck-data.js"></script>
   <script src="hero-deck-data.js"></script>
+  <script src="card-names.js"></script>
   <script src="lesson-data.js"></script>
   <script src="opening.js"></script>
   <script src="coach.js"></script>
+  <script src="free-engine.js"></script>
+  <script src="free-monsters.js"></script>
+  <script src="free-backrow.js"></script>
+  <script src="free-hero.js"></script>
+  <script src="free-strategy.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

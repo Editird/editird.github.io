@@ -10,9 +10,13 @@
   const catalog = new Map(cards.map((card) => [card.code, card]));
   const aliases = new Map(Object.entries(window.SDRB_LESSON_CODES).map(([key, code]) => [code, key]));
   const keyFor = (code) => aliases.get(code) ?? code;
-  const cardFor = (key) => catalog.get(lessonCodes[key] ?? key);
+  const cardFor = (key) => duel?.units[key] ? DUEL.card(duel, key) : catalog.get(lessonCodes[key] ?? key);
   const OPEN = window.SDRB_OPENING;
   const coach = window.SDRB_COACH;
+  const { format: cardText, searchable: cardSearchNames } = window.SDRB_CARD_NAMES;
+  const DUEL = window.SDRB_DUEL;
+  const STRATEGY = window.SDRB_DUEL_STRATEGY;
+  const freePhaseNames = { draw: "抽牌階段", standby: "準備階段", main1: "主階段一", battle: "戰鬥階段", main2: "主階段二", end: "結束階段" };
 
   const phases = [
     ["DP", "抽牌階段"], ["SP", "準備階段"], ["M1", "主階段一"],
@@ -34,7 +38,7 @@
   const artGlyphs = { monster: "✦", synchro: "✧", fusion: "✧", link: "✧", spell: "◇", trap: "✷" };
   const zoneLabels = {
     field: "場地區", gy: "墓地", extra: "額外牌組", deck: "主牌組", hand: "手牌",
-    oppGy: "對手墓地", oppDeck: "對手主牌組", oppExtra: "對手額外牌組", oppField: "對手場地區"
+    oppGy: "對手墓地", oppDeck: "對手主牌組", oppExtra: "對手額外牌組", oppField: "對手場地區", banished: "除外區", oppBanished: "對手除外區"
   };
   const tips = {
     normalSummon: "通常召喚（含覆蓋）每回合只有一次。4 星以下不用解放；5–6 星解放 1 隻；7 星以上解放 2 隻。",
@@ -64,13 +68,20 @@
   let state;
   let detailKey = null;
   let lastLp = { you: 8000, opp: 8000 };
+  let duel = null;
+  let duelInitial = null;
+  let duelTimeline = [];
+  let duelGuide = null;
+  let available = [];
+  let cpuTimer;
+  const physicalPicks = [];
   const opening = { stage: "call", call: null, coin: null, first: null, chooser: null, hand: [], draw: null, oppHand: [], peek: false, flipping: false, deals: 0, hits: 0 };
 
   // ---------- helpers ----------
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
-    if (text != null) node.textContent = text;
+    if (text != null) node.textContent = cardText(text);
     return node;
   }
 
@@ -141,16 +152,17 @@
       next.turn = opening.first ? "你 · 回合 1" : "你 · 回合 2";
       next.phase = opening.first ? "主階段一" : "抽牌階段";
       next.history.push("雙方洗牌，各抽 5 張。");
-      if (opening.draw) next.history.push(`後攻第一回合抽到「${cardFor(keyFor(opening.draw)).zh}」。`);
+      if (opening.draw) next.history.push(`後攻第一回合抽到「${cardFor(keyFor(opening.draw)).en}」。`);
     }
     return next;
   }
 
   function rebuild() {
-    state = mode === "lesson" ? lessonState() : openingState();
+    state = mode === "free" ? duelView() : mode === "lesson" ? lessonState() : openingState();
   }
 
   function oppCount(zone) {
+    if (mode === "free") return cardsIn(zone).length;
     const onField = [...state.positions.values()].filter((where) => /^opp(Set)?\d$/.test(where) || where === "oppGy" || where === "oppField").length;
     if (zone === "oppDeck") return 40 - state.opponentHand - onField;
     if (zone === "oppExtra") return 10;
@@ -161,7 +173,7 @@
   function artwork(card, key, extraClass = "") {
     const art = el("span", `card-art ${extraClass}`.trim());
     art.setAttribute("aria-hidden", "true");
-    const tile = artTiles[key];
+    const tile = artTiles[card?.code ? keyFor(card.code) : key];
     if (tile != null) {
       art.classList.add("painted");
       if (tile > 7) art.classList.add("atlas-two");
@@ -183,21 +195,22 @@
   function cardNode(key, { faceDown = false } = {}) {
     const card = cardFor(key);
     const defense = state.defense.has(key);
-    const label = faceDown ? `覆蓋的${card.zh}` : defense ? `${card.zh}（守備表示）` : card.zh;
-    const node = button(`playing-card ${card.type}${card.normal ? " normal" : ""}${card.pool === "opponent" ? " rival" : ""}${defense ? " defense" : ""}${faceDown ? " card-back" : ""}`);
+    const secret = mode === "free" && faceDown && duel.units[key].controller === 1;
+    const label = secret ? "對手的覆蓋卡" : faceDown ? `覆蓋的 ${card.en}` : defense ? `${card.en}（守備表示）` : card.en;
+    const node = button(`playing-card${secret ? "" : ` ${card.type}${card.normal ? " normal" : ""}`}${card.pool === "opponent" ? " rival" : ""}${defense ? " defense" : ""}${faceDown ? " card-back" : ""}`);
     node.setAttribute("aria-label", label);
     node.title = label;
     if (!faceDown) {
       const [left, right] = footText(card);
       const foot = el("span", "card-foot");
       foot.append(el("span", "", left), el("span", "", right));
-      node.append(el("span", "card-name", card.zh), artwork(card, key), foot);
+      node.append(el("span", "card-name", card.en), artwork(card, key), foot);
     }
-    bindChoice(node, key);
+    bindChoice(node, key, { secret });
     return node;
   }
 
-  function bindChoice(node, key) {
+  function bindChoice(node, key, { secret = false } = {}) {
     const step = currentStep();
     node.dataset.choice = key;
     if (step?.targets.includes(key)) {
@@ -205,8 +218,9 @@
       node.setAttribute("aria-pressed", String(selected.has(key)));
       node.classList.toggle("is-selected", selected.has(key));
     }
-    node.addEventListener("click", () => choose(key));
-    if (cardFor(key)) {
+    if (mode === "free" && available.some((action) => action.actor === 0 && action.source === key)) node.classList.add("can-act");
+    node.addEventListener("click", () => mode === "free" ? chooseDuel(key, secret) : choose(key));
+    if (!secret && cardFor(key)) {
       node.addEventListener("mouseenter", () => showDetail(key));
       node.addEventListener("focus", () => showDetail(key));
     }
@@ -220,10 +234,11 @@
       node.setAttribute("aria-hidden", "true");
       return node;
     }
-    const cardEl = cardNode(key, { faceDown: /set\d$/i.test(zone) });
+    const faceDown = mode === "free" ? duel.units[key].position === "set" : /set\d$/i.test(zone);
+    const cardEl = cardNode(key, { faceDown });
     if (arriving.has(key)) cardEl.classList.add("arrived");
     node.append(cardEl);
-    if (/^(mon|opp)\d$/.test(zone)) {
+    if (/^(mon|opp)\d$/.test(zone) && !faceDown) {
       const card = cardFor(key);
       const defense = state.defense.has(key);
       const base = defense ? card.def : card.atk;
@@ -235,7 +250,7 @@
 
   function pile(zone, team) {
     const count = zone.startsWith("opp") ? oppCount(zone) : cardsIn(zone).length;
-    if (zone === "field" && count) return slot("field", "player");
+    if (/^(field|oppField)$/.test(zone) && count) return slot(zone, team);
     const node = button(`pile ${team}${count && /deck|extra/i.test(zone) ? " stacked" : ""}`);
     node.setAttribute("aria-label", `${zoneLabels[zone]}，${count} 張`);
     node.title = `${zoneLabels[zone]} · ${count} 張`;
@@ -271,6 +286,7 @@
     }
     field.append(place(pile("field", "player"), 4, 1), place(pile("gy", "player"), 4, 7),
       place(pile("extra", "player"), 5, 1), place(pile("deck", "player"), 5, 7));
+    if (mode === "free") field.append(place(pile("oppBanished", "opponent side-pile"), 3, 1), place(pile("banished", "player side-pile"), 3, 7));
     if (mode === "opening" && opening.stage !== "dealt") field.append(coinNode());
   }
 
@@ -349,21 +365,33 @@
     const advance = $("advance");
     advance.hidden = !primary;
     if (primary) {
-      advance.replaceChildren(document.createTextNode(primary.label), el("span", "", "→"));
+      advance.replaceChildren(document.createTextNode(cardText(primary.label)), el("span", "", "→"));
       advance.lastElementChild.setAttribute("aria-hidden", "true");
       advance.disabled = Boolean(primary.disabled);
+    }
+    $("duel-options").hidden = mode !== "free";
+    $("duel-live").hidden = mode !== "free";
+    if (mode === "free") {
+      const count = available.filter((action) => action.actor === 0).length;
+      $("duel-options").disabled = count === 0;
+      $("duel-options").textContent = count ? `可用操作 ${count}` : "可用操作";
+      $("duel-live").textContent = cardText(state.history.at(-1) ?? "");
     }
   }
 
   function renderTopbar() {
-    const label = mode === "lesson" ? `第 ${Number(lesson.id)} 課 · ${lesson.title}` : "開局模擬";
-    $("mode-label").textContent = label;
+    updateRotateHint();
+    const label = mode === "free" ? "自由對戰 · HERO 電腦" : mode === "lesson" ? `第 ${Number(lesson.id)} 課 · ${lesson.title}` : "開局模擬";
+    $("mode-label").textContent = cardText(label);
     const scenario = $("scenario");
     scenario.hidden = mode !== "lesson";
     scenario.textContent = `固定情境 · ${lesson.goingFirst ? "你先攻" : "你後攻"} · 手牌已指定`;
     scenario.title = "實際對戰先擲硬幣決定先後攻，雙方洗牌，起手是隨機的。";
     $("open-opening").toggleAttribute("aria-current", mode === "opening");
-    $("undo").disabled = mode !== "lesson" || stepIndex === 0;
+    $("open-duel").toggleAttribute("aria-current", mode === "free");
+    $("undo").disabled = mode === "free" ? !duelTimeline.length : mode !== "lesson" || stepIndex === 0;
+    $("undo").title = mode === "free" ? "回到上一次你的決定" : "上一步";
+    $("restart").title = mode === "free" ? "同樣起手與牌序重練" : "重來";
     $("log").replaceChildren(...(state.history.length ? state.history : ["還沒有操作。"]).map((note) => el("li", "", note)));
   }
 
@@ -420,6 +448,7 @@
   }
 
   function startLesson(item) {
+    stopComputer();
     mode = "lesson";
     lesson = item;
     stepIndex = 0;
@@ -474,6 +503,7 @@
 
   // ---------- opening ----------
   function startOpening() {
+    stopComputer();
     mode = "opening";
     Object.assign(opening, { stage: "call", call: null, coin: null, first: null, chooser: null, hand: [], draw: null, oppHand: [], peek: false, flipping: false });
     selected.clear();
@@ -495,7 +525,11 @@
     }
     render();
     if (opening.flipping) {
-      setTimeout(() => { opening.flipping = false; render({ focus: true }); }, 1150);
+      setTimeout(() => {
+        if (mode !== "opening" || !opening.flipping) return;
+        opening.flipping = false;
+        render({ focus: true });
+      }, 1150);
     } else {
       render({ focus: true });
     }
@@ -544,7 +578,7 @@
     if (opening.stage === "call") {
       return {
         chip: "開局 · 1 / 3", title: "先擲硬幣", anchor: coinAnchor, prefer: ["bottom", "top"],
-        body: "實際對戰的第一步：猜硬幣正反面，猜中的一方決定自己要先攻還是後攻。",
+        body: "猜硬幣正反面決定先後攻。若你已抽好實體手牌，可直接按「對打電腦」帶入起手。",
         actions: [{ label: "猜正面", primary: true, onClick: () => callCoin("正面") }, { label: "猜反面", onClick: () => callCoin("反面") }]
       };
     }
@@ -586,14 +620,14 @@
       }
       items.push(list);
     }
-    items.push(el("p", "coach-note", `已洗牌 ${opening.deals} 次，其中 ${opening.hits} 次拿到教過的完整路線。`));
+    items.push(el("p", "coach-note", "對打時打開「可用操作」，教學會依這手牌指引你一步步打。"));
     return {
       chip: opening.first ? "你先攻 · 起手 5 張" : "你後攻 · 起手 5 張＋第一抽", wide: true,
-      title: full ? "這手牌能走教過的路線" : found.length ? "有相關的卡，但這回合走不完" : "這手牌沒有教過的路線",
-      body: found.length ? null : "實際對戰常常拿不到完整的組合。點手牌看看每張卡能做什麼；陷阱可以先覆蓋，留到對手回合。",
+      title: full ? "這手牌有熟悉的展開" : "用這手牌繼續打",
+      body: found.length ? null : "沒有現成的兩卡組合時，還能檢索、送墓、佈防或等下一抽。進入對戰就會看到這手牌的選項。",
       items, more: OPEN.oddsText, anchor: () => $("hand"), prefer: ["top"],
       actions: [
-        { label: "同樣先後攻，再洗一次", primary: true, onClick: deal },
+        { label: "用這手牌對打電腦", primary: true, onClick: () => startDuelWithHand(opening.hand, opening.first ? 0 : 1, opening.draw) },
         { label: opening.peek ? "蓋回對手手牌" : "偷看對手手牌（教學用）", onClick: togglePeek },
         { label: "重新擲硬幣", onClick: startOpening }
       ]
@@ -601,11 +635,13 @@
   }
 
   function currentPrimary() {
+    if (mode === "free") return duelPrimary();
     const content = mode === "lesson" ? lessonCoach() : openingCoach();
     return content.actions?.find((action) => action.primary) ?? null;
   }
 
   function renderCoach(focus) {
+    if (mode === "free") return;
     const content = mode === "lesson" ? lessonCoach() : openingCoach();
     if (coach.minimized && !focus) return;
     coach.show(content, { focus });
@@ -620,8 +656,8 @@
   function detailContent(card, key) {
     const nodes = [];
     nodes.push(artwork(card, key, "detail-art"));
-    nodes.push(el("h2", "detail-name", card.zh));
-    nodes.push(el("p", "detail-meta", [card.en, card.code, card.rarity].filter(Boolean).join(" · ")));
+    nodes.push(el("h2", "detail-name", card.en));
+    nodes.push(el("p", "detail-meta", [card.code, card.rarity].filter(Boolean).join(" · ")));
     const stats = key ? state.stats[key] : null;
     const meta = card.lvl ? [
       `${card.lvl} 星`, attributeText[card.attribute], speciesText[card.species], card.normal ? "通常怪獸" : typeText[card.type],
@@ -632,7 +668,9 @@
     nodes.push(el("p", "detail-stats", meta.filter(Boolean).join(" · ")));
     if (card.materials) nodes.push(el("p", "detail-materials", `素材：${card.materials}`));
     nodes.push(el("p", "detail-effect", card.detail));
-    if (card.qty) nodes.push(el("p", "detail-qty", `訓練對手 DI01-AE 收錄 ${card.qty} 張`));
+    const limitation = mode === "free" && STRATEGY.limitations[card.code];
+    if (limitation) nodes.push(el("p", "duel-limitation", `練習版 · ${limitation}`));
+    if (card.qty) nodes.push(el("p", "detail-qty", `DI01-AE 原盒收錄 ${card.qty} 張`));
     if (card.cid) {
       const link = el("a", "detail-link", "Konami 官方卡片資料 ↗");
       link.href = `https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=${card.cid}&request_locale=ae`;
@@ -645,8 +683,8 @@
 
   function emptyDetail() {
     const box = el("div", "detail-empty");
-    box.append(el("h2", "", mode === "lesson" ? "跟著提示操作" : "開局模擬"),
-      el("p", "", mode === "lesson"
+    box.append(el("h2", "", mode === "free" ? "自由對戰" : mode === "lesson" ? "跟著提示操作" : "開局模擬"),
+      el("p", "", mode === "free" ? "點卡片看召喚、發動或攻擊選項。也可以開啟「可用操作」或按「提示」找當前場面的打法。" : mode === "lesson"
         ? "金光標示的是這一步要點的卡或區域。把滑鼠移到任何一張卡上，這裡會顯示它的效果。"
         : "先擲硬幣決定先後攻，再洗牌抽起手。發牌後，把滑鼠移到手牌或點一下，這裡會顯示卡片效果。"));
     const legend = el("ul", "detail-legend");
@@ -665,20 +703,20 @@
     const card = key ? cardFor(key) : null;
     detailKey = card ? key : null;
     $("detail-body").replaceChildren(...(card ? detailContent(card, key) : [emptyDetail()]));
-    $("sheet-label").textContent = card ? `卡片說明：${card.zh}` : "卡片說明";
+    $("sheet-label").textContent = card ? `卡片說明：${card.en}` : "卡片說明";
     if (open) setSheet(true);
   }
 
   function showZone(zone) {
     detailKey = null;
-    const keys = zone.startsWith("opp") && zone !== "oppGy" ? [] : cardsIn(zone);
+    const keys = zone.startsWith("opp") && !["oppGy", "oppBanished"].includes(zone) ? [] : cardsIn(zone);
     const count = zone.startsWith("opp") ? oppCount(zone) : keys.length;
     const box = el("div", "zone-list");
     box.append(el("h2", "", `${zoneLabels[zone]} · ${count} 張`));
     if (zone === "deck" || zone === "oppDeck") box.append(el("p", "", "主牌組在決鬥中保持隱藏，順序是洗牌後的隨機順序。"));
-    else if (zone === "oppExtra") box.append(el("p", "", "對手額外牌組有 7 隻融合怪獸和 3 隻連結怪獸，可在圖鑑查看。"));
+    else if (zone === "oppExtra") box.append(el("p", "", mode === "free" ? "對手的未公開額外牌組保持隱藏。" : "對手額外牌組有 7 隻融合怪獸和 3 隻連結怪獸，可在圖鑑查看。"));
     else if (!keys.length) box.append(el("p", "", "這個區域目前沒有卡片。"));
-    else for (const key of keys) box.append(button("", cardFor(key).zh, () => showDetail(key)));
+    else for (const key of keys) box.append(button("", cardFor(key).en, () => showDetail(key)));
     $("detail-body").replaceChildren(box);
     $("sheet-label").textContent = zoneLabels[zone];
   }
@@ -725,7 +763,7 @@
     const pool = $("card-pool").value;
     const type = $("card-type").value;
     const matched = cards.filter((card) => {
-      const searchable = [card.zh, card.en, card.code, ...(card.aka ?? [])].some((value) => normalize(value).includes(search));
+      const searchable = cardSearchNames(card).some((value) => normalize(value).includes(search));
       return searchable && (pool === "all" || card.pool === pool) && (type === "all" || (type === "extra" ? extraTypes.has(card.type) : card.type === type));
     });
     $("search-count").textContent = `顯示 ${matched.length} / ${cards.length} 張`;
@@ -733,7 +771,7 @@
       const node = button(`catalog-card${card.pool === "opponent" ? " rival" : ""}`);
       node.setAttribute("aria-pressed", String(catalogSelected === card.code));
       const badge = `${typeText[card.type]} · ${poolText[card.pool]}${card.qty > 1 ? ` ×${card.qty}` : ""}`;
-      node.append(el("span", "", card.code), el("span", "type-tag", badge), el("strong", "", card.zh), el("small", "", card.en));
+      node.append(el("span", "", card.code), el("span", "type-tag", badge), el("strong", "", card.en));
       node.addEventListener("click", () => {
         catalogSelected = card.code;
         document.querySelectorAll(".catalog-card").forEach((other) => other.setAttribute("aria-pressed", String(other === node)));
@@ -744,18 +782,309 @@
     if (!matched.length) $("cards").append(el("p", "empty-result", "沒有符合的卡片，請試試其他卡名、卡號或篩選。"));
   }
 
+  // ---------- live duel ----------
+  function renderPhysicalPicks() {
+    $("duel-resume").hidden = !duel;
+    const order = $("duel-first").value;
+    const maximum = order === "1" ? 6 : 5;
+    const picked = $("duel-picks");
+    picked.replaceChildren(el("span", "", `已選 ${physicalPicks.length} 張`));
+    for (const [index, code] of physicalPicks.entries()) {
+      const item = button("duel-pick", `${index === 5 ? "第一抽 · " : ""}${catalog.get(code).en} ×`, () => {
+        physicalPicks.splice(index, 1);
+        renderPhysicalPicks();
+      });
+      item.setAttribute("aria-label", `移除 ${catalog.get(code).en}`);
+      picked.append(item);
+    }
+    $("duel-custom").disabled = physicalPicks.length < 5 || physicalPicks.length > maximum;
+    const normalize = (input) => input.normalize("NFKC").toLowerCase().replace(/[\s'’–-]/g, "");
+    const query = normalize($("duel-card-search").value);
+    const picker = $("duel-card-picker");
+    const matches = playerCards.filter((card) => card.pool === "fixed" && !extraTypes.has(card.type) &&
+      cardSearchNames(card).some((value) => normalize(value).includes(query)));
+    picker.replaceChildren(...matches.map((card) => {
+      const isPicked = physicalPicks.includes(card.code);
+      const item = button("duel-pick-item", "", () => {
+        if (physicalPicks.length < maximum && !isPicked) physicalPicks.push(card.code);
+        renderPhysicalPicks();
+      });
+      item.disabled = isPicked || physicalPicks.length >= maximum;
+      item.append(el("strong", "", card.en), el("small", "", card.code));
+      return item;
+    }));
+    if (!matches.length) picker.append(el("p", "", "沒有找到符合的卡片。"));
+  }
+
+  function chosenFirst() {
+    const value = $("duel-first").value;
+    return value === "coin" ? OPEN.randomInt(2) : Number(value);
+  }
+
+  function startDuelWithHand(hand, first, firstDraw) {
+    const options = { first, seed: OPEN.randomInt(0x100000000) };
+    if (hand?.length) options.opening = [...hand];
+    if (first === 1 && firstDraw) {
+      const remaining = OPEN.playerDeck.filter((code) => !hand.includes(code) && code !== firstDraw);
+      options.deckOrder = [firstDraw, ...OPEN.shuffle(remaining)];
+    }
+    const next = DUEL.create(options);
+    stopComputer();
+    document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+    coach.close();
+    mode = "free";
+    duel = next;
+    duelInitial = DUEL.snapshot(duel);
+    duelTimeline = [];
+    duelGuide = null;
+    detailKey = null;
+    setSheet(false);
+    renderDuel();
+  }
+
+  function duelView() {
+    const next = emptyState();
+    next.positions.clear();
+    for (const [p, player] of duel.players.entries()) {
+      const zones = p === 0
+        ? { deck: "deck", hand: "hand", extra: "extra", gy: "gy", banished: "banished" }
+        : { deck: "oppDeck", extra: "oppExtra", gy: "oppGy", banished: "oppBanished" };
+      for (const [from, to] of Object.entries(zones)) {
+        for (const key of player[from]) next.positions.set(key, to);
+      }
+      player.mon.forEach((key, index) => { if (key) next.positions.set(key, `${p ? "opp" : "mon"}${index}`); });
+      player.st.forEach((key, index) => { if (key) next.positions.set(key, `${p ? "oppSet" : "set"}${index}`); });
+      if (player.field) next.positions.set(player.field, p ? "oppField" : "field");
+    }
+    for (const key of next.positions.keys()) {
+      const unit = duel.units[key];
+      if (unit.position === "def" || (unit.position === "set" && /^(mon|opp)\d$/.test(next.positions.get(key)))) next.defense.add(key);
+      const card = DUEL.card(duel, key);
+      if (card.atk != null) {
+        next.stats[key] = {
+          atk: DUEL.helpers.atk ? DUEL.helpers.atk(duel, key) : Math.max(0, card.atk + (unit.tempAtk ?? 0)),
+          def: DUEL.helpers.def ? DUEL.helpers.def(duel, key) : Math.max(0, (card.def ?? 0) + (unit.tempDef ?? 0))
+        };
+      }
+    }
+    Object.assign(next, {
+      turn: `${duel.active === 0 ? "你" : "電腦"} · 回合 ${duel.turn}`,
+      phase: duel.pending?.type === "attack" && duel.pending.stage === "damage" ? "傷害步驟" : freePhaseNames[duel.phase],
+      lpYou: duel.players[0].lp, lpOpp: duel.players[1].lp, opponentHand: duel.players[1].hand.length,
+      history: duel.log.slice(-160)
+    });
+    return next;
+  }
+
+  function duelPrimary() {
+    if (duel.winner != null) return { label: "同局重練", onClick: restartDuel };
+    const you = available.filter((action) => action.actor === 0);
+    if (!you.length) return { label: "電腦思考中", disabled: true };
+    const primary = you.find((action) => action.kind === "pass") ??
+      you.find((action) => action.kind === "phase");
+    return you.length === 1 || primary
+      ? { label: (primary ?? you[0]).label, onClick: () => playDuelAction(primary ?? you[0]) }
+      : { label: "選擇操作", onClick: () => showDuelActions() };
+  }
+
+  function chooseDuel(key, secret) {
+    const zoneKeys = zoneLabels[key] ? cardsIn(key) : null;
+    const matching = available.filter((action) => action.actor === 0 &&
+      (action.source === key || zoneKeys?.includes(action.source)));
+    if (secret) {
+      detailKey = null;
+      $("detail-body").replaceChildren(el("p", "duel-limitation", "對手的覆蓋卡還沒有公開。"));
+    } else if (cardFor(key)) {
+      showDetail(key, { open: narrow.matches && !matching.length });
+    } else if (zoneLabels[key]) {
+      showZone(key);
+      if (narrow.matches && !matching.length) setSheet(true);
+    }
+    if (matching.length) showDuelActions(matching, secret ? "對手的覆蓋卡" : cardFor(key)?.en ?? zoneLabels[key]);
+  }
+
+  function walkthroughPanel(plan) {
+    const panel = el("section", "duel-walkthrough");
+    panel.setAttribute("aria-labelledby", "duel-walkthrough-title");
+    const top = el("div", "duel-walkthrough-top");
+    top.append(el("span", "duel-walkthrough-label", "對戰教學"), el("span", "duel-walkthrough-lp", `電腦剩餘 ${state.lpOpp} LP`));
+    const heading = el("h3", "", plan.title);
+    heading.id = "duel-walkthrough-title";
+    panel.append(top, heading);
+    if (plan.action) {
+      const steps = el("ol", "duel-walkthrough-steps");
+      steps.start = duelGuide?.step ?? 1;
+      const item = el("li", "");
+      item.append(el("strong", "", plan.action.label), el("p", "", plan.reason));
+      if (plan.follow) {
+        const next = el("li", "duel-walkthrough-follow");
+        next.append(el("strong", "", "若未被干擾，接著"), el("p", "", plan.follow));
+        steps.append(item, next);
+      } else {
+        steps.append(item);
+      }
+      panel.append(steps);
+      const apply = button("coach-primary duel-walkthrough-apply", "執行這一步並繼續教學", () => {
+        if (!available.includes(plan.action)) return;
+        duelGuide = { step: (duelGuide?.step ?? 1) + 1 };
+        playDuelAction(plan.action, { focusGuide: true });
+      });
+      apply.autofocus = true;
+      panel.append(apply);
+    } else {
+      panel.append(el("p", "duel-walkthrough-status", plan.reason));
+      if (duel.winner != null) panel.append(button("coach-primary", "同局重練", restartDuel));
+      else if (state.history.length) panel.append(el("p", "duel-walkthrough-status", state.history.at(-1)));
+    }
+    return panel;
+  }
+
+  function fillDuelActions(options, scope) {
+    const body = $("duel-action-content");
+    const plan = STRATEGY.walkthrough(duel, available);
+    const other = el("h3", "duel-choice-heading", scope ? `${scope}的操作` : "全部合法操作");
+    body.replaceChildren(walkthroughPanel(plan));
+    const groupMap = new Map();
+    for (const action of options) {
+      const group = action.group || STRATEGY.actionGroup(action);
+      if (!groupMap.has(group)) groupMap.set(group, []);
+      groupMap.get(group).push(action);
+    }
+    if (options.length) body.append(other);
+    for (const [group, actions] of groupMap) {
+      const section = el("section", "duel-action-group");
+      section.append(el("h4", "", group));
+      const list = el("div", "duel-action-list");
+      section.append(list);
+      const addPage = (start = 0) => {
+        const end = Math.min(start + 30, actions.length);
+        for (const action of actions.slice(start, end)) {
+          const row = button("duel-action-row", "", () => {
+            $("duel-action-dialog").close();
+            playDuelAction(action);
+          });
+          row.append(el("strong", "", action.label));
+          if (action.advice) row.append(el("small", "", action.advice));
+          list.append(row);
+        }
+        if (end < actions.length) {
+          const more = button("subtle", `展開其他 ${actions.length - end} 個選項`, () => { more.remove(); addPage(end); });
+          list.append(more);
+        }
+      };
+      addPage();
+      body.append(section);
+    }
+  }
+
+  function showDuelActions(options = available.filter((action) => action.actor === 0), scope = null) {
+    if (mode !== "free" || !options.length) return;
+    duelGuide = null;
+    fillDuelActions(options, scope);
+    openDialog("duel-action-dialog");
+    $("duel-action-dialog").scrollTop = 0;
+  }
+
+  function showDuelCoach() {
+    if (mode !== "free") return;
+    const plan = STRATEGY.recommend(duel, available);
+    const items = [];
+    if (plan.routes.length) {
+      const list = el("ul", "coach-list");
+      for (const route of plan.routes) {
+        const row = el("li", "");
+        row.append(el("strong", "", route.action.label), el("span", "", route.reason));
+        if (route.follow) row.append(el("span", "", `接著可考慮：${route.follow}`));
+        row.append(button("text-button", "執行這一步", () => playDuelAction(route.action)));
+        list.append(row);
+      }
+      items.push(list);
+    }
+    coach.show({ chip: "即時戰術", title: plan.title, body: plan.body, items, wide: true,
+      anchor: () => $("hint-toggle"), prefer: ["left", "top"], actions: [] }, { focus: true });
+  }
+
+  function stopComputer() {
+    clearTimeout(cpuTimer);
+    cpuTimer = null;
+  }
+
+  function renderDuel(moved = [], focusGuide = false) {
+    available = DUEL.actions(duel);
+    render({ moves: moved });
+    const guideDialog = $("duel-action-dialog");
+    if (duelGuide && guideDialog.open) {
+      fillDuelActions(available.filter((action) => action.actor === 0), null);
+      if (focusGuide || document.activeElement === $("duel-action-content")) {
+        guideDialog.scrollTop = 0;
+        (guideDialog.querySelector(".duel-walkthrough-apply") ?? $("duel-action-content")).focus({ preventScroll: true });
+      }
+    } else if (duel.winner != null) {
+      showDuelCoach();
+    }
+    if (duel.winner != null || !available.length || available[0].actor !== 1) return;
+    cpuTimer = setTimeout(() => {
+      cpuTimer = null;
+      if (mode === "free") playDuelAction(STRATEGY.computer(duel, available));
+    }, reduced() ? 45 : 330);
+  }
+
+  function playDuelAction(action, { focusGuide = false } = {}) {
+    if (!action || mode !== "free" || !available.includes(action)) return;
+    if (action.actor === 0) duelTimeline.push(DUEL.snapshot(duel));
+    const old = state.positions;
+    DUEL.perform(duel, action);
+    coach.close();
+    detailKey = null;
+    if ($("detail").classList.contains("open")) setSheet(false);
+    const moved = [...duelView().positions].filter(([key, location]) =>
+      old.get(key) !== location && /^(hand|mon\d|opp\d|set\d|oppSet\d|field|oppField)$/.test(location)).map(([key]) => key);
+    renderDuel(moved, focusGuide);
+  }
+
+  function restoreDuel(snapshot) {
+    stopComputer();
+    duelGuide = null;
+    $("duel-action-dialog").close();
+    duel = snapshot;
+    detailKey = null;
+    coach.close();
+    renderDuel();
+  }
+
+  function restartDuel() {
+    duelTimeline = [];
+    restoreDuel(DUEL.snapshot(duelInitial));
+  }
+
   // ---------- wiring ----------
   $("advance").addEventListener("click", () => currentPrimary()?.onClick());
-  $("hint-toggle").addEventListener("click", () => (coach.minimized ? coach.restore() : renderCoach(true)));
+  $("hint-toggle").addEventListener("click", () => (mode === "free" ? showDuelCoach() : coach.minimized ? coach.restore() : renderCoach(true)));
+  $("open-duel").addEventListener("click", () => { renderPhysicalPicks(); openDialog("duel-setup"); });
+  $("duel-first").addEventListener("change", renderPhysicalPicks);
+  $("duel-card-search").addEventListener("input", renderPhysicalPicks);
+  $("duel-random").addEventListener("click", () => startDuelWithHand(null, chosenFirst()));
+  $("duel-custom").addEventListener("click", () => startDuelWithHand(physicalPicks.slice(0, 5), chosenFirst(), physicalPicks[5]));
+  $("duel-resume").addEventListener("click", () => {
+    $("duel-setup").close();
+    if (mode === "free") return;
+    mode = "free";
+    detailKey = null;
+    coach.close();
+    renderDuel();
+  });
+  $("duel-options").addEventListener("click", () => showDuelActions());
+  $("duel-action-dialog").addEventListener("close", (event) => { if (!event.currentTarget.open) duelGuide = null; });
   $("open-opening").addEventListener("click", startOpening);
   $("home").addEventListener("click", (event) => { event.preventDefault(); startOpening(); });
   $("undo").addEventListener("click", () => {
+    if (mode === "free" && duelTimeline.length) { restoreDuel(duelTimeline.pop()); return; }
     if (mode !== "lesson" || stepIndex === 0) return;
     stepIndex -= 1;
     selected.clear();
     render({ focus: true });
   });
-  $("restart").addEventListener("click", () => (mode === "lesson" ? startLesson(lesson) : startOpening()));
+  $("restart").addEventListener("click", () => (mode === "free" ? restartDuel() : mode === "lesson" ? startLesson(lesson) : startOpening()));
   $("sheet-toggle").addEventListener("click", () => setSheet(!$("detail").classList.contains("open")));
   $("reset-tips").addEventListener("click", () => { coach.resetTips(); $("reset-tips").textContent = "小提醒已重設"; });
   document.querySelectorAll("[data-dialog]").forEach((node) => node.addEventListener("click", () => {
@@ -779,7 +1108,7 @@
   function updateRotateHint() {
     let dismissed = false;
     try { dismissed = sessionStorage.getItem(rotateKey) === "1"; } catch { /* ignore */ }
-    $("rotate-hint").hidden = !portrait.matches || dismissed;
+    $("rotate-hint").hidden = mode === "free" || !portrait.matches || dismissed;
   }
   $("rotate-dismiss").addEventListener("click", () => {
     try { sessionStorage.setItem(rotateKey, "1"); } catch { /* ignore */ }

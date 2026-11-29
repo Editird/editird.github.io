@@ -84,7 +84,7 @@ window.SDRB_CARDS = [
     type: "monster", pool: "fixed", cid: "12294",
     lvl: 1, atk: 600, def: 500,
     attribute: "light", species: "Dragon", tuner: true, normal: false,
-    detail: "當回合送墓並留在墓地，結束階段可從牌組特召一隻青眼怪獸。也可除外墓地的白石，回收墓地一隻青眼怪獸。"
+    detail: "當回合送墓並留在墓地，結束階段可從牌組特召一隻青眼怪獸。也可除外墓地的太古的白石，回收墓地一隻青眼怪獸。"
   },
   {
     code: "SDRB-AE013", en: "Kaibaman", zh: "正義的夥伴 海馬人",

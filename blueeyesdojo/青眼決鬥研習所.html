@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#121110">
-  <meta name="description" content="用亞洲英文版 SDRB-AE 青眼牌組對 DI01-AE HERO 牌組的全屏練習桌：擲硬幣、洗牌、隨機起手判讀與固定情境課程。">
+  <meta name="description" content="用亞洲英文版 SDRB-AE 青眼牌組自由對打 HERO 電腦。可帶入實體起手，依當下場面規劃、操作與同局重練。">
   <title>青眼決鬥研習所｜全屏練習桌</title>
   <style>
 :root {
@@ -355,6 +355,65 @@ h1, h2, h3, h4, p { margin: 0; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
+#open-duel.duel-entry { color: #f2ce9a; border-color: #705437; background: #302419; }
+#open-duel.duel-entry:hover, #open-duel[aria-current] { color: #281c11; background: #e1b37b; }
+.duel-options { min-height: 38px; color: var(--gold); border: 1px solid #62482e; border-radius: 5px; padding: 5px 9px; background: #2a2118; font-weight: 700; }
+.duel-options:hover:enabled { background: #3b2a1c; }
+.duel-options:disabled { opacity: .55; }
+.duel-live { margin: 0; padding-top: 7px; border-top: 1px solid #493929; color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.playing-card.can-act { box-shadow: 0 0 0 1px #d9a56ab3, 0 0 10px #f6bb6b6b, 0 5px 8px #0009; }
+.playing-card.can-act:hover { box-shadow: 0 0 0 1px #efc788, 0 0 15px #ebaa7e92; }
+.pile.side-pile { font-size: 10px; }
+.pile.side-pile b { font-size: 12px; }
+.hand > .playing-card { --spacing: max(-5px, min(0px, (var(--hand-cap, 9) - var(--n)) * 3px)); margin-inline: calc(var(--hand-h) * -.05 + var(--spacing)); }
+.duel-overlay { width: min(680px, calc(100vw - 24px)); }
+.duel-dialog-body { display: grid; gap: 13px; padding: 15px 18px 20px; }
+.duel-dialog-body > p, .duel-dialog-body details > p { color: var(--muted); line-height: 1.62; font-size: 15px; }
+.duel-setup-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 9px; }
+.duel-setup-bar label { display: inline-flex; align-items: center; gap: 7px; }
+.duel-setup-bar select { min-height: 36px; border: 1px solid #664c31; padding: 4px 8px; border-radius: 4px; color: var(--text); background: #282017; }
+.duel-dialog-body details { padding: 10px; border: 1px solid #4f3c2b; border-radius: 6px; background: #211a14; }
+.duel-dialog-body details summary { font-weight: 700; color: var(--gold); cursor: pointer; }
+.duel-dialog-body details[open] > * + * { margin-top: 9px; }
+.duel-picks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--muted); }
+.duel-pick, .duel-pick-item, .duel-action-row { border: 1px solid #5a4430; border-radius: 5px; background: linear-gradient(130deg,#31271c,#221b14); color: var(--text); text-align: left; }
+.duel-pick { padding: 4px 7px; font-size: 13px; }
+.duel-pick:hover, .duel-pick-item:hover:enabled, .duel-action-row:hover { border-color: #c89e6a; }
+.duel-search { max-width: none; display: flex; }
+.duel-card-picker { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; max-height: 215px; overflow: auto; padding: 1px 5px 4px 1px; }
+.duel-pick-item, .duel-action-row { display: grid; gap: 3px; min-width: 0; padding: 7px 9px; }
+.duel-pick-item small, .duel-action-row small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.duel-pick-item:disabled { opacity: .52; cursor: default; }
+.duel-walkthrough { display: grid; gap: 9px; padding: 14px; border: 1px solid #9a7249; border-radius: 8px; background: radial-gradient(ellipse at 92% 0, #583a2280, transparent 66%), #211a14; }
+.duel-walkthrough-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.duel-walkthrough-label, .duel-walkthrough-lp { color: #e8bd8b; font-size: 13px; }
+.duel-walkthrough-lp { font-variant-numeric: tabular-nums; }
+.duel-walkthrough h3 { margin: 0; color: #fff1da; font-size: clamp(17px, 3vw, 23px); }
+.duel-walkthrough-steps { display: grid; gap: 8px; margin: 0; padding-left: 24px; }
+.duel-walkthrough-steps li { padding: 7px 9px; border-radius: 5px; background: #291f18; }
+.duel-walkthrough-steps li::marker { color: #eaba83; font-weight: 750; }
+.duel-walkthrough-steps li strong { color: #f4dcc0; font-size: 15px; overflow-wrap: anywhere; }
+.duel-walkthrough-steps li p, .duel-walkthrough-status { margin: 4px 0 0; color: #d4c5b4; font-size: 14px; line-height: 1.55; }
+.duel-walkthrough-follow { border: 1px dashed #6e5338; }
+.duel-walkthrough > button { justify-self: start; }
+.duel-choice-heading { margin: 4px 0 0; color: var(--text); font-size: 15px; }
+.duel-action-group h4 { margin: 0 0 5px; color: var(--gold); font-size: 14px; }
+.duel-action-list { display: grid; gap: 6px; }
+.duel-action-list .subtle { justify-self: start; }
+.duel-action-row strong { font-size: 14px; }
+.duel-limitation { border-left: 2px solid #a17b4e; background: #563d252b; color: #e7b982; padding: 7px 9px; font-size: 13px; }
+@media (max-width: 860px), (orientation: portrait) and (max-width: 1024px) {
+  .hand > .playing-card { --hand-cap: 5; }
+  .duel-options { min-height: 31px; padding: 3px 6px; font-size: 11px; white-space: nowrap; }
+  .duel-dialog-body { padding: 12px; }
+  .duel-walkthrough { padding: 11px; }
+  .duel-live { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); overflow: hidden; }
+}
+@media (max-width: 410px) {
+  .menu #open-duel { font-size: 10px; }
+  .duel-card-picker { grid-template-columns: 1fr; }
+}
+
   </style>
 </head>
 <body>
@@ -367,6 +426,7 @@ h1, h2, h3, h4, p { margin: 0; }
       </a>
       <div class="mode" aria-live="polite"><span id="mode-label"></span><span id="scenario" class="scenario" hidden></span></div>
       <nav class="menu" aria-label="選單">
+        <button type="button" class="duel-entry" id="open-duel">對打電腦</button>
         <button type="button" id="open-opening">開局</button>
         <button type="button" data-dialog="lessons-dialog">課程</button>
         <button type="button" data-dialog="rules-dialog">規則</button>
@@ -395,7 +455,9 @@ h1, h2, h3, h4, p { margin: 0; }
       <ol class="phases" id="phases" aria-label="回合階段"></ol>
       <div class="lp lp-you"><span class="lp-emblem" aria-hidden="true">✦</span><span class="lp-text"><small>你的 LP</small><output id="player-lp">8000</output></span></div>
       <button type="button" class="action" id="advance"></button>
+      <button type="button" class="duel-options" id="duel-options" hidden>可用操作</button>
       <button type="button" class="hint-toggle" id="hint-toggle" aria-label="顯示提示">✦ 提示</button>
+      <p class="duel-live" id="duel-live" role="status" hidden></p>
     </aside>
   </div>
 
@@ -403,9 +465,35 @@ h1, h2, h3, h4, p { margin: 0; }
   <div id="tip" class="tip" role="status" hidden></div>
   <p class="rotate-hint" id="rotate-hint" hidden>橫放裝置，練習桌會更好操作。<button type="button" id="rotate-dismiss" aria-label="關閉">×</button></p>
 
+  <dialog id="duel-setup" class="overlay duel-overlay" aria-labelledby="duel-setup-title">
+    <div class="overlay-head"><h2 id="duel-setup-title">對打電腦</h2><form method="dialog"><button class="close" aria-label="關閉">×</button></form></div>
+    <div class="duel-dialog-body">
+      <p>用 SDRB-AE 原盒 40 張主牌對戰 HERO 電腦。可以直接帶入你現有的實體手牌。</p>
+      <div class="duel-setup-bar">
+        <label>先後攻 <select id="duel-first"><option value="0">我先攻</option><option value="1">我後攻</option><option value="coin">隨機決定</option></select></label>
+        <button type="button" class="coach-primary" id="duel-random">隨機起手開戰</button>
+        <button type="button" class="coach-secondary" id="duel-resume" hidden>繼續本局</button>
+      </div>
+      <details id="duel-physical">
+        <summary>帶入實體起手</summary>
+        <p>依實際手牌選 5 張。若你後攻而且已抽了第一張，請最後選第 6 張，決鬥會在你的首次抽牌階段抽到它。</p>
+        <div id="duel-picks" class="duel-picks" aria-live="polite"></div>
+        <label class="search duel-search"><span aria-hidden="true">⌕</span><input id="duel-card-search" type="search" placeholder="搜尋中文、英文或卡號" aria-label="搜尋實體起手卡片"></label>
+        <div id="duel-card-picker" class="duel-card-picker"></div>
+        <button type="button" class="coach-primary" id="duel-custom" disabled>用這手牌開戰</button>
+      </details>
+      <details class="duel-scope"><summary>練習版規則範圍</summary><p>涵蓋原盒常用效果、攻守、上級及同步召喚，電腦會召喚、融合和戰鬥。部分卡片的進階裁定和多段連鎖時機仍採簡化。卡片說明會標示已知的特殊限制。</p></details>
+    </div>
+  </dialog>
+
+  <dialog id="duel-action-dialog" class="overlay duel-overlay" aria-labelledby="duel-action-title">
+    <div class="overlay-head"><h2 id="duel-action-title">可用操作</h2><form method="dialog"><button class="close" aria-label="關閉">×</button></form></div>
+    <div id="duel-action-content" class="duel-dialog-body" tabindex="-1"></div>
+  </dialog>
+
   <dialog id="lessons-dialog" class="overlay" aria-labelledby="lessons-title">
     <div class="overlay-head"><h2 id="lessons-title">課程</h2><span id="completion-count"></span><form method="dialog"><button class="close" aria-label="關閉">×</button></form></div>
-    <p class="overlay-lead">每一課都是固定情境：先後攻和手牌已經指定好。實戰的起手是隨機的，可以先到「開局」抽幾手看看。</p>
+    <p class="overlay-lead">課程使用指定手牌一步步示範。想練自己的起手，可以從「對打電腦」開始。</p>
     <div id="lessons" class="lesson-grid"></div>
   </dialog>
 
@@ -414,17 +502,18 @@ h1, h2, h3, h4, p { margin: 0; }
     <div class="rules-grid">
       <article><h2>一場決鬥怎麼開始？</h2><p>先用擲硬幣或猜拳決定，贏的一方選擇自己先攻或後攻。雙方洗好主牌組，各抽 5 張，所以起手是隨機的。雙方各有 8000 LP，讓對手的 LP 降到 0 就能獲勝；需要抽牌卻無牌可抽的一方會敗北。</p><p>從 40–60 張的主牌組抽牌。額外牌組最多 15 張，符合條件時可以從中召喚怪獸。這盒固定附 40 張主牌與 2 張同步怪獸。</p></article>
       <article><h2>每回合做什麼？</h2><p>抽牌 → 準備 → 主要一 → 戰鬥 → 主要二 → 結束。先攻的第一回合沒有抽牌，也不能進入戰鬥階段。跳過戰鬥時，直接從主要一進入結束階段。</p><p>先攻可建立干擾並覆蓋陷阱。後攻可以先處理對手場面，再進行攻擊。</p></article>
-      <article><h2>怎麼把怪獸放上場？</h2><p>一般每回合有一次通常召喚或通常覆蓋的機會。4 星以下不用解放，5–6 星通常解放 1 隻，7 星以上通常解放 2 隻。青眼白龍是 8 星，但效果特召時依卡片指示。</p><p>同步召喚要送自己場上表側的協調與指定非協調怪獸去墓地，等級總和須等於同步怪獸。8 星青眼白龍＋1 星協調可以同步召喚 9 星青眼精靈龍。</p></article>
-      <article><h2>魔法、陷阱與連鎖</h2><p>通常魔法多在自己的主要階段發動，處理完會送去墓地。場地魔法放在獨立的場地區。陷阱先覆蓋，通常從下一個回合起才可在合法時機發動。</p><p>對方有優先機會回應你的發動。連鎖建立後，從最後一環往回處理。例子是光之靈堂指定少女，少女接成連鎖 2，先叫出青眼白龍，再處理靈堂送墓的效果。</p></article>
-      <article><h2>怎麼算戰鬥傷害？</h2><p>攻擊表示對攻擊表示時，攻擊力較低的怪獸被戰鬥破壞，其控制者承受差值。攻擊守備表示時比較攻擊力和守備力，防守方通常不受傷害。對手場上沒有怪獸時，通常可以直接攻擊。</p><p>歐尼斯特能在指定的傷害步驟時機把自己從手牌送墓，使交戰的己方光屬性怪獸增加對方怪獸的攻擊力。</p></article>
-      <article><h2>這盒牌先練哪幾招？</h2><p><strong>龍之靈廟＋銀龍的轟咆</strong>　把青眼白龍從牌組送墓，再從墓地特召它。只有一張白龍時，要記住它在哪裡。</p><p><strong>龍之獨裁者＋毀滅的爆裂疾風彈</strong>　先送白龍去墓地特召獨裁者，再捨棄疾風彈並指定墓地的白龍復活。這套展開會保留通常召喚。</p></article>
-      <article><h2>訓練對手用什麼牌？</h2><p>對手使用亞洲英文版 <strong>DUEL-IGNITION DECK HERO（DI01-AE）</strong>：40 張主牌組加 10 張額外牌組（7 隻融合、3 隻連結）。它用低星 HERO 檢索、堆墓和特召，再融合召喚毀滅鳳凰人或閃光新生翼人等大型怪獸。</p><p><strong>小心手坑</strong>　灰流麗能無效「從牌組加入手牌、從牌組特召、從牌組送墓」的效果，例如賢士的檢索或龍之靈廟的送墓。增殖的 G 發動後，你每次特召，對手都抽一張牌。無限泡影能讓你場上一隻表側怪獸的效果失效到回合結束，例如青眼精靈龍。可到<button type="button" class="inline-link" data-dialog="catalog-dialog" data-pool="opponent">卡片圖鑑</button>查看對手全部卡片。</p></article>
+      <article><h2>怎麼把怪獸放上場？</h2><p>一般每回合有一次通常召喚或通常覆蓋的機會。4 星以下不用解放，5–6 星通常解放 1 隻，7 星以上通常解放 2 隻。Blue-Eyes White Dragon 是 8 星，但效果特召時依卡片指示。</p><p>同步召喚要送自己場上表側的協調與指定非協調怪獸去墓地，等級總和須等於同步怪獸。8 星 Blue-Eyes White Dragon＋1 星協調可以同步召喚 9 星 Blue-Eyes Spirit Dragon。</p></article>
+      <article><h2>魔法、陷阱與連鎖</h2><p>通常魔法多在自己的主要階段發動，處理完會送去墓地。場地魔法放在獨立的場地區。陷阱先覆蓋，通常從下一個回合起才可在合法時機發動。</p><p>對方有優先機會回應你的發動。連鎖建立後，從最後一環往回處理。例子是 Mausoleum of White 指定 Maiden with Eyes of Blue，Maiden with Eyes of Blue 接成連鎖 2，先叫出 Blue-Eyes White Dragon，再處理 Mausoleum of White 送墓的效果。</p></article>
+      <article><h2>怎麼算戰鬥傷害？</h2><p>攻擊表示對攻擊表示時，攻擊力較低的怪獸被戰鬥破壞，其控制者承受差值。攻擊守備表示時比較攻擊力和守備力，防守方通常不受傷害。對手場上沒有怪獸時，通常可以直接攻擊。</p><p>Honest 能在指定的傷害步驟時機把自己從手牌送墓，使交戰的己方光屬性怪獸增加對方怪獸的攻擊力。</p></article>
+      <article><h2>這盒牌先練哪幾招？</h2><p><strong>Dragon Shrine＋Silver's Cry</strong>　把 Blue-Eyes White Dragon 從牌組送墓，再從墓地特召它。只有一張 Blue-Eyes White Dragon 時，要記住它在哪裡。</p><p><strong>Dictator of D.＋Burst Stream of Destruction</strong>　先送 Blue-Eyes White Dragon 去墓地特召 Dictator of D.，再捨棄 Burst Stream of Destruction 並指定墓地的 Blue-Eyes White Dragon 復活。這套展開會保留通常召喚。</p></article>
+      <article><h2>訓練對手用什麼牌？</h2><p>對打電腦使用從 <strong>DI01-AE</strong> 選出的 40 張 HERO 練習牌組。它會用低星 HERO 檢索、堆墓、特召，並嘗試融合召喚。開局模擬及卡片圖鑑提供原盒 DI01-AE 的收錄資料。</p></article>
     </div>
     <p class="overlay-links">
       <a href="https://www.yugioh-card.com/asia/zh/play/ocg-rulebook/" target="_blank" rel="noopener noreferrer">OCG 官方規則 ↗</a>
       <a href="https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&amp;pid=5000001286000&amp;request_locale=ae&amp;rp=99999" target="_blank" rel="noopener noreferrer">SDRB-AE 官方卡表 ↗</a>
       <a href="https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&amp;pid=5000001418000&amp;request_locale=ae&amp;rp=99999" target="_blank" rel="noopener noreferrer">DI01-AE 官方卡表 ↗</a>
       <a href="https://www.yugioh-card.com/asia/play/forbidden-and-limited-card-list-ae/" target="_blank" rel="noopener noreferrer">亞洲英文禁限卡表 ↗</a>
+      <a href="https://theygopedia.blogspot.com/2021/03/blue-eyes.html" target="_blank" rel="noopener noreferrer">青眼戰術參考 · The YGO Pedia</a>
     </p>
   </dialog>
 
@@ -535,7 +624,7 @@ window.SDRB_CARDS = [
     type: "monster", pool: "fixed", cid: "12294",
     lvl: 1, atk: 600, def: 500,
     attribute: "light", species: "Dragon", tuner: true, normal: false,
-    detail: "當回合送墓並留在墓地，結束階段可從牌組特召一隻青眼怪獸。也可除外墓地的白石，回收墓地一隻青眼怪獸。"
+    detail: "當回合送墓並留在墓地，結束階段可從牌組特召一隻青眼怪獸。也可除外墓地的太古的白石，回收墓地一隻青眼怪獸。"
   },
   {
     code: "SDRB-AE013", en: "Kaibaman", zh: "正義的夥伴 海馬人",
@@ -1084,6 +1173,92 @@ window.DI01_CARDS = [
 
   </script>
   <script>
+// English card names on screen. Keep the original names for lookup and game data.
+(() => {
+  "use strict";
+
+  const references = {
+    "SDRB-AE001": ["白龍"],
+    "SDRB-AE005": ["少女"],
+    "SDRB-AE006": ["護人"],
+    "SDRB-AE007": ["賢士"],
+    "SDRB-AE008": ["祭司"],
+    "SDRB-AE010": ["守護者"],
+    "SDRB-AE011": ["傳說白石"],
+    "SDRB-AE012": ["太古白石"],
+    "SDRB-AE013": ["海馬人"],
+    "SDRB-AE014": ["獨裁者"],
+    "SDRB-AE015": ["堅甲龍"],
+    "SDRB-AE016": ["努特龍"],
+    "SDRB-AE017": ["妖醒龍"],
+    "SDRB-AE018": ["混源龍"],
+    "SDRB-AE021": ["龍的靈廟", "龍之靈廟", "靈廟"],
+    "SDRB-AE022": ["銀龍的轟鳴", "轟咆"],
+    "SDRB-AE023": ["爆裂疾風彈", "疾風彈"],
+    "SDRB-AE024": ["威光"],
+    "SDRB-AE025": ["幻出"],
+    "SDRB-AE026": ["靈堂"],
+    "SDRB-AE028": ["覺醒旋律"],
+    "SDRB-AE030": ["龍谷"],
+    "SDRB-AE033": ["調和寶牌"],
+    "SDRB-AE035": ["敵控"],
+    "SDRB-AE040": ["看破"],
+    "SDRB-AE041": ["蒼眼龍", "銀龍"],
+    "SDRB-AE042": ["精靈龍"],
+    "SDRB-AEP01": ["亞白龍"],
+    "SDRB-AEP04": ["噴射龍"],
+    "DI01-AE003": ["影霧女郎"],
+    "DI01-AE004": ["誠實新生人"],
+    "DI01-AE006": ["液態人"],
+    "DI01-AE007": ["魔性人"],
+    "DI01-AE009": ["否定人"],
+    "DI01-AE010": ["增量人"],
+    "DI01-AE011": ["獨善人"],
+    "DI01-AE012": ["仿生人"],
+    "DI01-AE015": ["融合術"],
+    "DI01-AE020": ["命運融合"],
+    "DI01-AE027": ["日昇俠"],
+    "DI01-AE029": ["閃光新生翼人"],
+    "DI01-AE030": ["火焰翼人－火焰射擊"],
+    "DI01-AE031": ["毀滅鳳凰人"],
+    "DI01-AE032": ["酸素"],
+    "DI01-AE033": ["陣風"]
+  };
+
+  const searchable = (card) => [card.en, card.zh, card.code, ...(card.aka ?? []), ...(references[card.code] ?? [])];
+
+  const translations = new Map();
+  for (const card of [...window.SDRB_CARDS, ...(window.DI01_CARDS ?? [])]) {
+    for (const name of searchable(card)) {
+      // A bare 融合 can mean the summon method as well as the card.
+      if (!["融合", "暴風"].includes(name) && /\p{Script=Han}/u.test(name)) translations.set(name, card.en);
+    }
+  }
+  translations.set("青眼究極龍", "Blue-Eyes Ultimate Dragon");
+  translations.set("「融合」", "「Polymerization」");
+  translations.set("《融合》", "《Polymerization》");
+
+  const escape = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp([...translations.keys()].sort((a, b) => b.length - a.length).map(escape).join("|"), "gu");
+  const hanOrDigit = /[\p{Script=Han}\d]/u;
+
+  function format(text) {
+    if (typeof text !== "string") return text;
+    return text.replace(pattern, (name, index) => {
+      if (name === "「融合」" && text.charAt(index + name.length) === "類") return name;
+      const english = translations.get(name);
+      if (!/^[A-Za-z]/.test(english)) return english;
+      const before = hanOrDigit.test(text.charAt(index - 1)) ? " " : "";
+      const after = hanOrDigit.test(text.charAt(index + name.length)) ? " " : "";
+      return `${before}${english}${after}`;
+    });
+  }
+
+  window.SDRB_CARD_NAMES = { format, searchable };
+})();
+
+  </script>
+  <script>
 window.SDRB_LESSON_CODES = {
   blue: "SDRB-AE001",
   alex: "SDRB-AE003",
@@ -1461,7 +1636,7 @@ window.SDRB_LESSONS = [
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
-    if (text != null) node.textContent = text;
+    if (text != null) node.textContent = window.SDRB_CARD_NAMES.format(text);
     return node;
   }
 
@@ -1556,7 +1731,7 @@ window.SDRB_LESSONS = [
     if (content.body && !folded) bubble.append(el("p", "coach-body", content.body));
     if (content.hint) {
       const hint = el("p", "coach-hint");
-      hint.append(el("span", "", "✦"), document.createTextNode(content.hint));
+      hint.append(el("span", "", "✦"), document.createTextNode(window.SDRB_CARD_NAMES.format(content.hint)));
       bubble.append(hint);
     }
     for (const node of content.items ?? []) bubble.append(node);
@@ -1608,11 +1783,19 @@ window.SDRB_LESSONS = [
     bubble.querySelector(".coach-title")?.focus({ preventScroll: true });
   }
 
+  function close() {
+    current = null;
+    minimized = false;
+    bubble.hidden = true;
+    document.body.classList.remove("coach-minimized");
+    hideTip();
+  }
+
   function shake(message) {
     if (!current) return;
     if (minimized) restore();
     const feedback = bubble.querySelector(".coach-feedback");
-    feedback.textContent = message;
+    feedback.textContent = window.SDRB_CARD_NAMES.format(message);
     feedback.hidden = false;
     bubble.classList.remove("shake");
     void bubble.offsetWidth;
@@ -1676,10 +1859,2800 @@ window.SDRB_LESSONS = [
   });
 
   window.SDRB_COACH = {
-    show, reposition, minimize, restore, shake, clearFeedback, tip, resetTips,
+    show, reposition, minimize, restore, close, shake, clearFeedback, tip, resetTips,
     get minimized() { return minimized; },
     get tipsOff() { return seen.off; }
   };
+})();
+
+  </script>
+  <script>
+(() => {
+  "use strict";
+
+  const types = ["monster", "synchro", "fusion", "link", "xyz"];
+  const extraTypes = types.slice(1);
+  const restrictedSummons = ["SDRB-AE018", "SDRB-AEP01"];
+  const zones = ["deck", "hand", "mon", "st", "field", "gy", "banished", "extra"];
+  const main = (s) => s.phase === "main1" || s.phase === "main2";
+  const phaseNames = {
+    draw: "抽牌階段", standby: "準備階段", main1: "主要階段 1",
+    battle: "戰鬥階段", main2: "主要階段 2", end: "結束階段",
+  };
+  const modules = () => [window.SDRB_DUEL_MONSTERS, window.SDRB_DUEL_BACKROW, window.SDRB_DUEL_HERO].filter(Boolean);
+  const catalog = new Map([...(window.SDRB_CARDS ?? []), ...(window.DI01_CARDS ?? []), ...(window.SDRB_DUEL_CPU_CARDS ?? [])]
+    .map((card) => [card.code, card]));
+  const locales = ["你", "對手"];
+  const emptyPlayer = () => ({
+    lp: 8000, deck: [], hand: [], mon: Array(5).fill(null), st: Array(5).fill(null),
+    field: null, gy: [], banished: [], extra: [], normalUsed: false, flags: {},
+  });
+
+  const unit = (s, uid) => s.units[uid];
+  const card = (s, uid) => catalog.get(unit(s, uid)?.code ?? uid);
+  const name = (s, uid) => card(s, uid)?.zh ?? unit(s, uid)?.code ?? uid;
+  const ids = (s, p, zone) => zone === "field" ? [s.players[p].field].filter(Boolean) : s.players[p][zone].filter(Boolean);
+  const isMonster = (s, uid) => types.includes(card(s, uid)?.type);
+  const isTuner = (s, uid) => card(s, uid)?.tuner === true;
+  const isDragon = (s, uid) => card(s, uid)?.species === "Dragon";
+  const isBlueEyes = (s, uid) =>
+    isMonster(s, uid) && (card(s, uid)?.en?.includes("Blue-Eyes") || card(s, uid)?.code === "SDRB-AEP02");
+  const negated = (s, uid) => unit(s, uid)?.negatedUntil >= s.turn;
+
+  function at(s, uid) {
+    if (!unit(s, uid)) return null;
+    const p = unit(s, uid).controller;
+    const player = s.players[p];
+    for (const zone of zones) {
+      const index = zone === "field" ? (player.field === uid ? 0 : -1) : player[zone].indexOf(uid);
+      if (index >= 0) return { player: p, zone, index };
+    }
+    return null;
+  }
+
+  function isNormal(s, uid) {
+    if (card(s, uid)?.normal === true) return true;
+    return card(s, uid)?.code === "SDRB-AEP02" && ["hand", "gy"].includes(at(s, uid)?.zone);
+  }
+
+  function random(s) {
+    let x = s.rng >>> 0;
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    s.rng = x >>> 0;
+    return s.rng / 4294967296;
+  }
+
+  function shuffle(s, p) {
+    const deck = s.players[p].deck;
+    for (let i = deck.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random(s) * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+  }
+
+  function log(s, message) {
+    s.log.push(message);
+  }
+
+  function emit(s, event) {
+    for (const module of modules()) module.event?.(s, event, helpers);
+  }
+
+  function move(s, uid, p, zone, index, position) {
+    const u = unit(s, uid);
+    if (!u || !s.players[p] || !zones.includes(zone)) return false;
+    const from = at(s, uid);
+    if (from?.zone === "mon" && zone !== "mon" && u.banishOnLeave && zone !== "banished") {
+      zone = "banished";
+      p = u.owner;
+      index = undefined;
+    }
+    const destination = s.players[p];
+    if (zone === "field" && destination.field !== null && destination.field !== uid) return false;
+    if (zone === "mon" || zone === "st") {
+      index ??= destination[zone].indexOf(null);
+      if (index < 0 || index >= 5 || (destination[zone][index] && destination[zone][index] !== uid)) return false;
+    }
+    if (from) {
+      const origin = s.players[from.player];
+      if (from.zone === "field") origin.field = null;
+      else if (from.zone === "mon" || from.zone === "st") origin[from.zone][from.index] = null;
+      else origin[from.zone].splice(from.index, 1);
+    }
+    const oldPosition = u.position;
+    u.controller = p;
+    u.position = position ?? (zone === "mon" ? "atk" : "face");
+    if (zone === "field") destination.field = uid;
+    else if (zone === "mon" || zone === "st") destination[zone][index] = uid;
+    else if (index == null) destination[zone].push(uid);
+    else destination[zone].splice(index, 0, uid);
+    if (u.position === "set") u.setTurn = s.turn;
+    if (["deck", "extra", "hand"].includes(zone)) u.proper = false;
+    if (from?.zone === "mon" && (zone !== "mon" || u.position === "set")) resetMonster(u);
+    emit(s, { type: "move", uid, actor: p, owner: u.owner, from, to: { player: p, zone, index }, position: oldPosition });
+    return true;
+  }
+
+  function resetMonster(u) {
+    Object.assign(u, {
+      tempAtk: 0, tempDef: 0, attacked: 0, cannotAttack: false, noAttackUntil: 0, negatedUntil: 0,
+      protectTargetingUntil: 0, protectDestructionUntil: 0, tributeProtection: false,
+      banishOnLeave: false, changedTurn: 0,
+    });
+    delete u.baseAtk;
+    delete u.baseDef;
+    delete u.controllerReturn;
+  }
+
+  function send(s, uid, reason = "effect") {
+    const u = unit(s, uid);
+    const from = at(s, uid);
+    if (!from || from.zone === "gy") return false;
+    const position = u.position;
+    if (!move(s, uid, u.owner, "gy")) return false;
+    if (at(s, uid)?.zone === "gy") emit(s, { type: "send", uid, actor: from.player, owner: u.owner, from, reason, position });
+    return true;
+  }
+
+  function destroy(s, uid, reason = "effect", actor) {
+    const from = at(s, uid);
+    if (!from || !["mon", "field", "st"].includes(from.zone)) return false;
+    if (modules().some((module) => module.protectDestruction?.(s, uid, reason, actor, helpers))) return false;
+    const position = unit(s, uid).position;
+    const sent = send(s, uid, reason === "battle" ? "battle" : "destroy");
+    if (sent) {
+      log(s, `${name(s, uid)}遭到破壞。`);
+      emit(s, { type: "destroy", uid, actor: actor ?? from.player, reason, owner: unit(s, uid).owner, from, position });
+    }
+    return sent;
+  }
+
+  function canTarget(s, uid, actor) {
+    const u = unit(s, uid);
+    return Boolean(u && !(u.protectTargetingUntil >= s.turn) &&
+      !modules().some((module) => module.preventsTarget?.(s, uid, actor, helpers)));
+  }
+
+  function canSummon(s, uid, p, options = {}) {
+    const from = at(s, uid);
+    const c = card(s, uid);
+    if (!from || !isMonster(s, uid) || !s.players[p].mon.includes(null) || from.zone === "mon") return false;
+    const requiresProcedure = restrictedSummons.includes(c.code);
+    if (["deck", "hand"].includes(from.zone) && requiresProcedure && !options.proper) return false;
+    if (["gy", "banished"].includes(from.zone) && (extraTypes.includes(c.type) || requiresProcedure) && !unit(s, uid).proper) return false;
+    const normal = ["normal", "extraNormal", "flip"].includes(options.method);
+    return normal || !modules().some((module) => module.preventsSummon?.(s, uid, p, helpers));
+  }
+
+  function summon(s, uid, p, position = "atk", options = {}) {
+    if (!canSummon(s, uid, p, options)) return false;
+    const { proper = false, method = "special", index, materials = [] } = options;
+    if (card(s, uid).type === "link") position = "atk";
+    if (!move(s, uid, p, "mon", index, position)) return false;
+    const u = unit(s, uid);
+    u.summonedTurn = s.turn;
+    u.attacked = 0;
+    if (proper) u.proper = true;
+    const faceUp = position !== "set";
+    const verbs = { normal: "通常召喚", extraNormal: "額外通常召喚", special: "特殊召喚", synchro: "同步召喚", fusion: "融合召喚", flip: "反轉召喚" };
+    log(s, faceUp ? `${locales[p]}${verbs[method] ?? "特殊召喚"}「${name(s, uid)}」。` : `${locales[p]}覆蓋一隻怪獸。`);
+    emit(s, { type: "summon", uid, actor: p, method, faceUp, materials });
+    return true;
+  }
+
+  function damage(s, p, amount, sourcePlayer) {
+    if (amount <= 0 || s.winner !== null) return;
+    if (sourcePlayer != null && sourcePlayer !== p && s.players[sourcePlayer].flags.noOpponentDamageTurn === s.turn) return;
+    const player = s.players[p];
+    player.lp = Math.max(0, player.lp - amount);
+    log(s, `${locales[p]}受到 ${amount} 點傷害。`);
+    if (player.lp === 0) {
+      s.winner = 1 - p;
+      log(s, `${locales[s.winner]}取得勝利。`);
+    }
+  }
+
+  function draw(s, p, count = 1) {
+    const player = s.players[p];
+    if (player.deck.length < count) {
+      log(s, `${locales[p]}的牌組無法再抽牌。`);
+      s.winner = 1 - p;
+      return [];
+    }
+    const drawn = player.deck.slice(0, count);
+    for (const uid of drawn) move(s, uid, p, "hand");
+    if (count > 0) log(s, `${locales[p]}抽了 ${count} 張牌。`);
+    return drawn;
+  }
+
+  function findAttack(s) {
+    for (let link = s.pending; link; link = link.previous) if (link.type === "attack") return link;
+    return null;
+  }
+
+  function atk(s, uid) {
+    const u = unit(s, uid);
+    const attack = findAttack(s);
+    const opponent = attack?.source === uid ? attack.target : attack?.target === uid ? attack.source : null;
+    const battleBonus = attack?.calculating && opponent
+      ? modules().reduce((total, module) => total + (module.battleBonus?.(s, uid, opponent, helpers) ?? 0), 0) : 0;
+    const fieldBonus = at(s, uid)?.zone === "mon" && u.position !== "set"
+      ? modules().reduce((total, module) => total + (module.fieldAtk?.(s, uid, helpers) ?? 0), 0) : 0;
+    return Math.max(0, (u?.baseAtk ?? card(s, uid)?.atk ?? 0) + (u?.tempAtk ?? 0) + battleBonus + fieldBonus);
+  }
+
+  const def = (s, uid) => Math.max(0, (unit(s, uid)?.baseDef ?? card(s, uid)?.def ?? 0) + (unit(s, uid)?.tempDef ?? 0));
+  const pierces = (s, uid) => Boolean(unit(s, uid)?.piercing) || modules().some((module) => module.pierces?.(s, uid, helpers));
+  const preventsMultiSummon = (s) => modules().some((module) => module.preventsMultiSummon?.(s, helpers));
+
+  const newPending = (s, type, spec) => ({ ...spec, type, id: ++s.serial });
+  function queue(s, actor, choices, options = {}) {
+    s.queued.push({ actor, choices, optional: options.optional !== false, label: options.label });
+  }
+
+  function startEffect(s, spec) {
+    if (s.winner !== null || !spec || typeof spec.resolve !== "function") return false;
+    const previous = s.pending;
+    const depth = previous?.type === "effect" ? previous.depth + 1 : 1;
+    s.pending = newPending(s, "effect", {
+      targets: [], tags: {}, ...spec, previous, depth, responder: 1 - spec.actor,
+    });
+    if (spec.label) log(s, `${locales[spec.actor]}發動「${spec.label}」。`);
+    return true;
+  }
+
+  function negateLink(s, link, effectOnly = false) {
+    for (let current = s.pending; current; current = current.previous) {
+      if (current.id !== link?.id || !["effect", "summon"].includes(current.type)) continue;
+      if (effectOnly && current.type !== "effect") return false;
+      current.negated = true;
+      current.effectOnly = effectOnly;
+      const action = current.type === "summon" ? "召喚" : effectOnly ? "效果" : "發動";
+      log(s, `「${current.label ?? name(s, current.source)}」的${action}被無效。`);
+      if (current === s.pending) resolvePending(s);
+      return true;
+    }
+    return false;
+  }
+
+  const negatePending = (s) => negateLink(s, s.pending);
+  const negateEffect = (s, link = s.pending) => negateLink(s, link, true);
+  function cancelAttack(s) {
+    const link = findAttack(s);
+    if (!link) return false;
+    link.cancelled = true;
+    log(s, `「${name(s, link.source)}」的攻擊被無效。`);
+    if (s.pending === link) s.pending = null;
+    return true;
+  }
+
+  function finishAttack(s) {
+    const attack = findAttack(s);
+    if (!attack) return false;
+    attack.stage = "damage";
+    attack.done = true;
+    if (s.pending === attack) resolvePending(s);
+    return true;
+  }
+
+  function resolvePending(s) {
+    const link = s.pending;
+    if (!link) return;
+    s.pending = link.previous ?? null;
+    if (link.type === "effect" || link.type === "summon") {
+      if (link.negated) link.cancel?.(s, { effectOnly: Boolean(link.effectOnly) });
+      else link.resolve(s);
+      if (link.type === "effect" && link.previous?.type === "effect") link.previous.done = true;
+      return;
+    }
+    if (link.type === "attack" && !link.cancelled) resolveBattle(s, link);
+    if (link.type === "phase") {
+      emit(s, { type: "phaseExit", phase: s.phase, actor: s.active, turn: s.turn });
+      if (s.winner === null) enterPhase(s, link.nextPhase);
+    }
+  }
+
+  function resolveBattle(s, attack) {
+    const { source, target, actor, responder } = attack;
+    const opponent = 1 - actor;
+    if (at(s, source)?.zone !== "mon" || unit(s, source).controller !== actor || unit(s, source).position !== "atk") return;
+    if (target === null) {
+      if (ids(s, opponent, "mon").length === 0) damage(s, opponent, atk(s, source), actor);
+      return;
+    }
+    if (at(s, target)?.zone !== "mon" || unit(s, target).controller === actor) return;
+    // Damage bonuses need the current battle's two participants.
+    const saved = s.pending;
+    s.pending = { ...attack, stage: "damage", responder, calculating: true };
+    const attackValue = atk(s, source);
+    const targetValue = unit(s, target).position === "atk" ? atk(s, target) : def(s, target);
+    s.pending = saved;
+    if (unit(s, target).position === "atk") {
+      if (attackValue > targetValue) {
+        damage(s, opponent, attackValue - targetValue, actor);
+        destroy(s, target, "battle", actor);
+      } else if (attackValue < targetValue) {
+        damage(s, actor, targetValue - attackValue, opponent);
+        destroy(s, source, "battle", opponent);
+      } else if (attackValue > 0) {
+        destroy(s, source, "battle", opponent);
+        destroy(s, target, "battle", actor);
+      }
+    } else if (attackValue > targetValue) {
+      if (pierces(s, source)) {
+        damage(s, opponent, attackValue - targetValue, actor);
+      }
+      destroy(s, target, "battle", actor);
+    } else if (attackValue < targetValue) {
+      damage(s, actor, targetValue - attackValue, opponent);
+    }
+    emit(s, { type: "battle", source, target, actor });
+  }
+
+  function enterPhase(s, phase) {
+    if (phase === "draw") {
+      s.active = 1 - s.active;
+      s.turn += 1;
+      s.players[s.active].normalUsed = false;
+      for (const u of Object.values(s.units)) {
+        u.tempAtk = 0;
+        u.tempDef = 0;
+        u.attacked = 0;
+      }
+      log(s, `第 ${s.turn} 回合，輪到${locales[s.active]}。`);
+    }
+    s.phase = phase;
+    if (phase === "draw") draw(s, s.active);
+    else log(s, `${locales[s.active]}進入${phaseNames[phase]}。`);
+    if (s.winner === null) emit(s, { type: "phase", phase, actor: s.active });
+  }
+
+  function pass(s) {
+    const link = s.pending;
+    if (link.cancelled || link.negated || link.done || link.type === "choice" || link.type === "summon" || link.type === "phase") {
+      resolvePending(s);
+      return;
+    }
+    if (link.type === "effect") {
+      if (link.responder !== link.actor && link.depth === 1) link.responder = link.actor;
+      else resolvePending(s);
+      return;
+    }
+    if (link.stage === "declare") {
+      if (at(s, link.source)?.zone !== "mon" || unit(s, link.source).controller !== link.actor || unit(s, link.source).position !== "atk") {
+        s.pending = null;
+        return;
+      }
+      const defenders = ids(s, 1 - link.actor, "mon");
+      if ((link.target === null && defenders.length) || (link.target && (!defenders.includes(link.target) || defenders.some((uid) => !link.defenders.includes(uid)) || link.defenders.some((uid) => !defenders.includes(uid))))) {
+        s.pending = null;
+        const attacker = unit(s, link.source);
+        attacker.attacked = Math.max(0, attacker.attacked - 1);
+        log(s, "防守怪獸改變，請重新選擇攻擊對象。");
+        return;
+      }
+      if (link.target && unit(s, link.target).position === "set") {
+        unit(s, link.target).position = "def";
+        log(s, `「${name(s, link.target)}」翻為表側守備表示。`);
+      }
+      if (link.target === null) {
+        resolvePending(s);
+        return;
+      }
+      link.stage = "damage";
+      link.responder = link.actor;
+      return;
+    }
+    if (link.responder === link.actor) link.responder = 1 - link.actor;
+    else resolvePending(s);
+  }
+
+  function collect(s, actor) {
+    return modules().flatMap((module) => module.collect?.(s, actor, helpers) ?? []);
+  }
+
+  function pendingChoices(s) {
+    const link = s.pending;
+    if (!link || link.cancelled || link.negated || link.done) return [];
+    if (link.type === "choice") return link.choices;
+    if (link.depth >= 4) return [];
+    const choices = collect(s, link.responder);
+    const required = choices.filter((choice) => choice.required);
+    return required.length ? required : choices;
+  }
+
+  function settle(s) {
+    while (s.winner === null) {
+      if (s.pending) {
+        if (pendingChoices(s).length > 0) return;
+        pass(s);
+      } else if (s.queued.length > 0) {
+        const entry = s.queued.shift();
+        const choices = typeof entry.choices === "function" ? entry.choices(s) : entry.choices;
+        if (choices?.length) {
+          s.pending = newPending(s, "choice", {
+            ...entry, choices, responder: entry.actor, source: choices[0].source,
+          });
+        }
+      } else {
+        return;
+      }
+    }
+    s.pending = null;
+    s.queued.length = 0;
+  }
+
+  function keyFor(action) {
+    return action.key ?? [action.kind, action.actor, action.source, ...(action.targets ?? []), JSON.stringify(action.data ?? null), action.label].join("|");
+  }
+
+  const make = (actor, kind, label, apply, fields = {}) => ({ actor, kind, label, apply, ...fields });
+  const canNormal = (s, uid) => card(s, uid)?.type === "monster" && !restrictedSummons.includes(card(s, uid).code);
+
+  function tributeOptions(s, actor, uid) {
+    const level = card(s, uid).lvl;
+    const required = level >= 7 ? 2 : level >= 5 ? 1 : 0;
+    const field = ids(s, actor, "mon");
+    if (required === 0) return s.players[actor].mon.includes(null) ? [[]] : [];
+    if (required === 1) return field.map((id) => [id]);
+    const double = (id) => card(s, id).code === "SDRB-AE010" && isDragon(s, uid) && !negated(s, id);
+    return [
+      ...field.filter(double).map((id) => [id]),
+      ...field.flatMap((id, i) => field.slice(i + 1).map((other) => [id, other])),
+    ];
+  }
+
+  function normalAction(s, actor, uid, materials, position, method = "normal") {
+    const verb = position === "set" ? "覆蓋" : method === "extraNormal" ? "額外通常召喚" : "通常召喚";
+    const label = `${verb}「${name(s, uid)}」${materials.length ? `（解放 ${materials.map((id) => name(s, id)).join("、")}）` : ""}`;
+    return make(actor, position === "set" ? "set" : "normal", label, (next) => {
+      const player = next.players[actor];
+      if (method === "extraNormal") player.flags.mausoleumNormalTurn = next.turn;
+      else player.normalUsed = true;
+      const materialState = materials.map((id) => ({ ...unit(next, id), uid: id }));
+      for (const mat of materials) send(next, mat, "tribute");
+      const resolve = (state) => {
+        if (!summon(state, uid, actor, position, { method, materials })) return;
+        for (const module of modules()) module.onTribute?.(state, uid, materials, helpers, materialState);
+      };
+      if (position === "set") {
+        resolve(next);
+      } else {
+        next.pending = newPending(next, "summon", {
+          actor, source: uid, targets: materials, responder: 1 - actor, method, position,
+          resolve, cancel: (state) => send(state, uid, "negate"), label: name(next, uid),
+        });
+      }
+    }, { source: uid, targets: materials, group: "召喚", data: { position, method } });
+  }
+
+  function synchroActions(s, actor) {
+    const field = ids(s, actor, "mon").filter((uid) => unit(s, uid).position !== "set");
+    const tuners = field.filter((uid) => isTuner(s, uid));
+    const nonTuners = field.filter((uid) => !isTuner(s, uid));
+    const actions = [];
+    for (const uid of ids(s, actor, "extra")) {
+      const synchro = card(s, uid);
+      if (synchro?.type !== "synchro") continue;
+      const allowed = nonTuners.filter((id) => {
+        if (synchro.code === "SDRB-AE041") return isNormal(s, id);
+        if (synchro.code === "SDRB-AE042") return isBlueEyes(s, id);
+        return true;
+      });
+      for (const tuner of tuners) {
+        const levelLeft = synchro.lvl - card(s, tuner).lvl;
+        for (let mask = 1; mask < 2 ** allowed.length; mask += 1) {
+          const materials = [tuner, ...allowed.filter((_, i) => mask & (1 << i))];
+          const total = materials.slice(1).reduce((sum, id) => sum + card(s, id).lvl, 0);
+          if (levelLeft !== total) continue;
+          for (const position of ["atk", "def"]) {
+            const label = `同步召喚「${name(s, uid)}」（${position === "atk" ? "攻擊" : "守備"}）`;
+            actions.push(make(actor, "synchro", label, (next) => {
+              for (const mat of materials) send(next, mat, "synchro");
+              next.pending = newPending(next, "summon", {
+                actor, source: uid, targets: materials, responder: 1 - actor,
+                method: "synchro", position, label: name(next, uid),
+                resolve: (state) => summon(state, uid, actor, position, { proper: true, method: "synchro", materials }),
+                cancel: (state) => send(state, uid, "negate"),
+              });
+            }, { source: uid, targets: materials, group: "同步召喚", data: { position, method: "synchro" } }));
+          }
+        }
+      }
+    }
+    return actions;
+  }
+
+  function positionActions(s, actor) {
+    const field = ids(s, actor, "mon");
+    return field.filter((uid) => {
+      const u = unit(s, uid);
+      return card(s, uid).type !== "link" && u.summonedTurn !== s.turn && u.changedTurn !== s.turn && !u.attacked;
+    }).map((uid) => {
+      const previous = unit(s, uid).position;
+      const position = previous === "atk" ? "def" : "atk";
+      const label = previous === "set" ? `反轉召喚「${name(s, uid)}」` : `將「${name(s, uid)}」改為${position === "atk" ? "攻擊" : "守備"}表示`;
+      return make(actor, "position", label, (next) => {
+        const u = unit(next, uid);
+        u.changedTurn = next.turn;
+        if (previous === "set") {
+          next.pending = newPending(next, "summon", {
+            actor, source: uid, targets: [], responder: 1 - actor,
+            method: "flip", position, label: name(next, uid),
+            resolve: (state) => {
+              unit(state, uid).position = position;
+              log(state, `${locales[actor]}反轉召喚「${name(state, uid)}」。`);
+              emit(state, { type: "summon", uid, actor, method: "flip", faceUp: true });
+            },
+            cancel: (state) => send(state, uid, "negate"),
+          });
+        } else {
+          u.position = position;
+          log(next, label + "。");
+        }
+      }, { source: uid, group: "表示形式", data: { position } });
+    });
+  }
+
+  function setBackrowActions(s, actor) {
+    const player = s.players[actor];
+    return player.hand.flatMap((uid) => {
+      const c = card(s, uid);
+      if (!["spell", "trap"].includes(c.type)) return [];
+      const zone = c.subtype === "field" ? "field" : "st";
+      if (zone === "st" && !player.st.includes(null)) return [];
+      const label = `覆蓋「${name(s, uid)}」`;
+      return [make(actor, "set", label, (next) => {
+        const oldField = next.players[actor].field;
+        if (zone === "field" && oldField) send(next, oldField, "rule");
+        if (move(next, uid, actor, zone, undefined, "set")) {
+          log(next, `${locales[actor]}覆蓋一張${zone === "field" ? "場地魔法" : "魔法／陷阱"}。`);
+        }
+      }, { source: uid, group: "覆蓋", data: { zone }, score: c.type === "trap" ? 22 : 4 })];
+    });
+  }
+
+  function attackActions(s, actor) {
+    const opponent = 1 - actor;
+    const defenders = ids(s, opponent, "mon");
+    const choosesDefender = defenders.length > 1 && modules().some((module) => module.controlsAttackTargets?.(s, opponent, helpers));
+    const targetName = (state, uid) => unit(state, uid).position === "set" ? "覆蓋怪獸" : `「${name(state, uid)}」`;
+    const announce = (next, uid, target) => {
+      unit(next, uid).attacked += 1;
+      if (card(next, uid)?.code === "SDRB-AE001") next.players[actor].flags.blueEyesAttackedTurn = next.turn;
+      next.pending = newPending(next, "attack", { source: uid, target, actor, responder: opponent, stage: "declare", defenders });
+      log(next, `「${name(next, uid)}」${target == null ? "直接攻擊" : `攻擊${targetName(next, target)}`}。`);
+      emit(next, { type: "attack", actor, source: uid, target });
+    };
+    return ids(s, actor, "mon").flatMap((uid) => {
+      const u = unit(s, uid);
+      if (u.position !== "atk" || u.cannotAttack || u.noAttackUntil >= s.turn) return [];
+      if (card(s, uid)?.code === "SDRB-AE001" && s.players[actor].flags.burstAttackLockTurn === s.turn) return [];
+      const limits = modules().flatMap((module) => {
+        const limit = module.attackLimit?.(s, actor, uid, helpers);
+        return limit == null ? [] : [limit];
+      });
+      if (u.attacked >= (limits.length ? Math.min(...limits) : 1)) return [];
+      if (choosesDefender) {
+        return [make(actor, "attack", `「${name(s, uid)}」攻擊，由防守方選擇對象`, (next) => {
+          queue(next, opponent, (current) => defenders.map((target) => {
+            const power = unit(current, target).position === "atk" ? atk(current, target) : def(current, target);
+            const label = `獨裁者：讓「${name(current, uid)}」攻擊「${name(current, target)}」`;
+            return make(opponent, "target", label, (resolved) => announce(resolved, uid, target), {
+              source: target, targets: [target], group: "獨裁者選擇攻擊對象", score: power / 200,
+            });
+          }), { optional: false });
+        }, { source: uid, group: "攻擊", data: { defenderChooses: true } })];
+      }
+      return (defenders.length ? defenders : [null]).map((target) => {
+        const label = `「${name(s, uid)}」${target == null ? "直接攻擊" : `攻擊${targetName(s, target)}`}`;
+        return make(actor, "attack", label, (next) => announce(next, uid, target), { source: uid, targets: target == null ? [] : [target], group: "攻擊" });
+      });
+    });
+  }
+
+  function actions(s) {
+    if (s.winner !== null) return [];
+    if (s.pending) {
+      const link = s.pending;
+      const choices = [...pendingChoices(s)];
+      if ((link.type !== "choice" || link.optional) && !choices.some((choice) => choice.required)) {
+        choices.push(make(link.responder, "pass", link.type === "choice" ? "略過這個效果" : "不回應", pass, {
+          group: "回應", data: { pending: link.id },
+        }));
+      }
+      return choices.map((action) => ({ actor: link.responder, ...action, key: keyFor({ actor: link.responder, ...action }) }));
+    }
+    const actor = s.active;
+    const available = collect(s, actor);
+    if (main(s)) {
+      const player = s.players[actor];
+      const normalCards = ids(s, actor, "hand").filter((id) => canNormal(s, id));
+      if (!player.normalUsed) {
+        for (const uid of normalCards) {
+          for (const materials of tributeOptions(s, actor, uid)) {
+            available.push(normalAction(s, actor, uid, materials, "atk"), normalAction(s, actor, uid, materials, "set"));
+          }
+        }
+      }
+      if (card(s, player.field)?.code === "SDRB-AE026" && !unit(s, player.field).activating &&
+          unit(s, player.field).position !== "set" && player.flags.mausoleumNormalTurn !== s.turn && player.mon.includes(null)) {
+        for (const uid of normalCards.filter((id) => isTuner(s, id) && card(s, id).attribute === "light" && card(s, id).lvl === 1)) {
+          available.push(normalAction(s, actor, uid, [], "atk", "extraNormal"));
+        }
+      }
+      available.push(...positionActions(s, actor), ...synchroActions(s, actor), ...setBackrowActions(s, actor));
+    }
+    if (s.phase === "battle") available.push(...attackActions(s, actor));
+    const transitions = {
+      draw: ["standby"], standby: ["main1"], main1: s.turn === 1 ? ["end"] : ["battle", "end"],
+      battle: ["main2", "end"], main2: ["end"], end: ["draw"],
+    };
+    for (const phase of transitions[s.phase]) {
+      const overLimit = phase === "draw" && s.players[actor].hand.length > 6;
+      available.push(make(actor, "phase", overLimit ? "調整手牌上限" : phase === "draw" ? "交給另一方" : `進入${phaseNames[phase]}`, (next) => {
+        if (overLimit) {
+          queue(next, actor, (current) => current.players[actor].hand.map((uid) => make(actor, "discard", `捨棄「${name(current, uid)}」以調整手牌`, (state) => {
+            send(state, uid, "discard");
+            log(state, `${locales[actor]}為了手牌上限捨棄「${name(state, uid)}」。`);
+          }, { source: uid, targets: [uid], group: "手牌上限 6 張" })), { optional: false });
+          return;
+        }
+        next.pending = newPending(next, "phase", { actor, responder: 1 - actor, nextPhase: phase });
+      }, { group: "階段", data: { phase } }));
+    }
+    return available.map((action) => ({ actor, ...action, key: keyFor({ actor, ...action }) }));
+  }
+
+  function perform(s, action) {
+    const key = typeof action === "string" ? action : action?.key;
+    const legal = actions(s).find((candidate) => candidate.key === key);
+    if (!legal) return s;
+    if (s.pending?.type === "choice" && legal.kind !== "pass") s.pending = null;
+    legal.apply?.(s);
+    settle(s);
+    return s;
+  }
+
+  function create(options = {}) {
+    const seed = Number.isFinite(options.seed) ? options.seed : Date.now();
+    const s = {
+      players: [emptyPlayer(), emptyPlayer()], units: {}, turn: 1, active: options.first === 1 ? 1 : 0,
+      phase: "draw", pending: null, winner: null, log: [], serial: 0, queued: [],
+      rng: (seed >>> 0) || 2463534242,
+    };
+    const fixed = (window.SDRB_CARDS ?? []).filter((c) => c.pool === "fixed");
+    const heroes = window.DI01_CARDS ?? [];
+    const playerDeck = fixed.filter((c) => !extraTypes.includes(c.type)).map((c) => c.code);
+    const playerExtra = fixed.filter((c) => extraTypes.includes(c.type)).map((c) => c.code);
+    const expand = (cards) => cards.flatMap((c) => Array(c.qty ?? 1).fill(c.code));
+    const defaultDeck = expand(heroes.filter((c) => !extraTypes.includes(c.type)));
+    const defaultExtra = expand(heroes.filter((c) => extraTypes.includes(c.type)));
+    const cpuDeck = window.SDRB_DUEL_CPU_DECK ?? (defaultDeck.length ? defaultDeck : playerDeck);
+    const cpuExtra = window.SDRB_DUEL_CPU_EXTRA ?? (defaultExtra.length ? defaultExtra : playerExtra);
+    function add(p, code, zone) {
+      if (!catalog.has(code)) throw new RangeError(`Unknown card code ${code}`);
+      const uid = `p${p}-${++s.serial}`;
+      s.units[uid] = {
+        code, owner: p, controller: p, position: "face", setTurn: 0, summonedTurn: 0,
+        attacked: 0, proper: false, tempAtk: 0, tempDef: 0, changedTurn: 0,
+      };
+      s.players[p][zone].push(uid);
+    }
+    for (const [p, deck, extra, opening, order] of [
+      [0, playerDeck, playerExtra, options.opening, options.deckOrder],
+      [1, cpuDeck, cpuExtra, options.opponentOpening, options.opponentDeck],
+    ]) {
+      const remaining = [...deck];
+      for (const code of opening ?? []) {
+        const index = remaining.indexOf(code);
+        if (index < 0) throw new RangeError(`Card is unavailable for this opening hand: ${code}`);
+        remaining.splice(index, 1);
+        add(p, code, "hand");
+      }
+      if (order) {
+        const unmatched = [...remaining];
+        for (const code of order) {
+          const index = unmatched.indexOf(code);
+          if (index < 0) throw new RangeError(`Card is unavailable for this deck order: ${code}`);
+          unmatched.splice(index, 1);
+          add(p, code, "deck");
+        }
+        if (unmatched.length) throw new RangeError("Deck order must specify every remaining card.");
+      } else {
+        for (const code of remaining) add(p, code, "deck");
+        shuffle(s, p);
+      }
+      for (const code of extra) add(p, code, "extra");
+      if (!opening) {
+        for (const uid of s.players[p].deck.splice(0, 5)) s.players[p].hand.push(uid);
+      }
+    }
+    log(s, `第 1 回合，${locales[s.active]}先攻。先攻第一回合不抽牌，也不進入戰鬥階段。`);
+    return s;
+  }
+
+  function snapshot(value) {
+    if (Array.isArray(value)) return value.map(snapshot);
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, snapshot(item)]));
+    return value;
+  }
+
+  const helpers = {
+    card, name, unit, at, ids, move, send, summon, emit, log, queue, draw, random, shuffle,
+    damage, destroy, negated, isMonster, isNormal, isTuner, isDragon, isBlueEyes,
+    canSummon, canTarget, preventsMultiSummon, startEffect, resolvePending, negatePending, negateLink, negateEffect,
+    cancelAttack, finishAttack, atk, def, pierces, main,
+  };
+
+  window.SDRB_DUEL = { create, actions, perform, card, snapshot, helpers, phaseNames };
+})();
+
+  </script>
+  <script>
+(function () {
+  "use strict";
+
+  const ID = Object.freeze({
+    blueEyes: "SDRB-AE001", maiden: "SDRB-AE005", protector: "SDRB-AE006",
+    sage: "SDRB-AE007", master: "SDRB-AE008", rider: "SDRB-AE009",
+    keeper: "SDRB-AE010", legend: "SDRB-AE011", ancients: "SDRB-AE012",
+    kaibaman: "SDRB-AE013", dictator: "SDRB-AE014", hardened: "SDRB-AE015",
+    nuit: "SDRB-AE016", brotaur: "SDRB-AE017", levianeer: "SDRB-AE018",
+    honest: "SDRB-AE019", carboneddon: "SDRB-AE020", azure: "SDRB-AE041",
+    spirit: "SDRB-AE042"
+  });
+  const mentionsBlueEyes = new Set([
+    ID.blueEyes, ID.maiden, ID.legend, ID.kaibaman, ID.dictator,
+    "SDRB-AE023", "SDRB-AE025", "SDRB-AE036",
+    "SDRB-AEP01", "SDRB-AEP02", "SDRB-AEP04", "SDRB-AEP05", "SDRB-AEP07", "SDRB-AEP10"
+  ]);
+  const positions = [["atk", "攻擊"], ["def", "守備"]];
+
+  const matches = (s, uid, code, h) => h.card(s, uid)?.code === code;
+  const available = (s, uid, h) => !h.negated(s, uid);
+  const faceUp = (s, uid, h) => h.at(s, uid)?.zone === "mon" && h.unit(s, uid).position !== "set";
+  const known = (s, p, zones, h) => zones.flatMap(zone => h.ids(s, p, zone));
+  const onField = (s, h) => [0, 1].flatMap(p => known(s, p, ["mon", "st", "field"], h));
+  const byId = (s, p, zone, code, h) => h.ids(s, p, zone).filter(uid => matches(s, uid, code, h));
+  const isBlueEyesWhite = (s, uid, h) => matches(s, uid, ID.blueEyes, h);
+  const eligibleTuner = (s, uid, h) => {
+    const c = h.card(s, uid);
+    return c?.lvl === 1 && c.attribute === "light" && h.isTuner(s, uid);
+  };
+  const freeSlot = (s, p) => s.players[p].mon.some(uid => uid == null);
+  const alreadyUsed = (s, p, key) => s.players[p].flags[key] === s.turn;
+  const markUsed = (s, p, key) => { s.players[p].flags[key] = s.turn; };
+  const once = (s, p, key) => {
+    if (alreadyUsed(s, p, key)) return false;
+    markUsed(s, p, key);
+    return true;
+  };
+
+  function choice(actor, source, targets, label, apply, score = 25, kind = "monsterEffect") {
+    return { kind, actor, source, targets, label, group: "怪獸效果", apply, score };
+  }
+
+  function effect(actor, source, options, h) {
+    const { label, targets = [], choices = targets, origin = "mon", cost, score, resolve, ash = false } = options;
+    const action = choice(actor, source, choices, label, s => {
+      if (cost && !cost(s)) return;
+      h.startEffect(s, { actor, source, targets, origin, label, resolve, tags: { monster: true, ash } });
+    }, score);
+    if (options.required) action.required = true;
+    return action;
+  }
+
+  function summonEffects(actor, source, options, h) {
+    return positions.map(([position, display]) => effect(actor, source, {
+      ...options, label: `${options.label}（${display}）`,
+      resolve: state => options.resolve(state, position)
+    }, h));
+  }
+
+  function addToHand(s, p, uid, h) {
+    const location = h.at(s, uid);
+    if (!location || !h.move(s, uid, p, "hand")) return false;
+    if (location.zone === "deck") h.shuffle(s, p);
+    h.log(s, `${h.name(s, uid)}加入手牌。`);
+    return true;
+  }
+
+  function summonFrom(s, p, uid, origin, h, position = "atk", options) {
+    const location = h.at(s, uid);
+    if (location?.player !== p || location.zone !== origin || !h.canSummon(s, uid, p, options)) return false;
+    if (!h.summon(s, uid, p, position, options)) return false;
+    if (origin === "deck") h.shuffle(s, p);
+    return true;
+  }
+
+  function blueEyesTargets(s, p, zones, h) {
+    return known(s, p, zones, h).filter(uid => h.isBlueEyes(s, uid));
+  }
+
+  function targetableEffectMonsters(s, p, h) {
+    return h.ids(s, p, "mon").filter(uid =>
+      faceUp(s, uid, h) && !h.isNormal(s, uid) && h.canTarget(s, uid, p));
+  }
+
+  function summonChoices(s, p, source, uid, text, h, { origin = "mon", score = 45, key, ash = false } = {}) {
+    const zone = h.at(s, uid).zone;
+    const where = { hand: "手牌", deck: "牌組", gy: "墓地", extra: "額外牌組" }[zone];
+    const label = `${text}：從${where}特殊召喚 ${h.name(s, uid)}`;
+    return summonEffects(p, source, {
+      label, origin, choices: [uid], score, ash: ash || zone === "deck",
+      cost: key ? state => once(state, p, key) : undefined,
+      resolve: (state, position) => summonFrom(state, p, uid, zone, h, position)
+    }, h);
+  }
+
+  function replacementTargets(s, p, source, from, key, h) {
+    if (alreadyUsed(s, p, key)) return [];
+    return blueEyesTargets(s, p, [from], h).flatMap(uid =>
+      targetableEffectMonsters(s, p, h).flatMap(target => summonEffects(p, source, {
+        label: `${h.name(s, source)}：送墓 ${h.name(s, target)}，特殊召喚 ${h.name(s, uid)}`,
+        origin: h.at(s, source).zone, targets: [target], choices: [target, uid], score: 62, ash: from === "deck",
+        cost: state => {
+          if (!once(state, p, key)) return false;
+          const zone = h.at(state, source)?.zone;
+          if (zone === "hand") return h.send(state, source, "cost");
+          if (zone === "gy") {
+            if (!h.move(state, source, p, "deck")) return false;
+            h.shuffle(state, p);
+          }
+          return true;
+        },
+        resolve: (state, position) => {
+          if (!faceUp(state, target, h) || h.at(state, target).player !== p) return;
+          if (h.send(state, target, "effect") && h.at(state, target)?.zone === "gy") {
+            summonFrom(state, p, uid, from, h, position);
+          }
+        }
+      }, h)));
+  }
+
+  function dictatorActions(s, p, uid, zone, h) {
+    if (zone === "hand") {
+      if (!freeSlot(s, p) || alreadyUsed(s, p, "dictatorSummon")) return [];
+      return known(s, p, ["hand", "deck"], h).filter(target => isBlueEyesWhite(s, target, h)).flatMap(target =>
+        summonEffects(p, uid, {
+          label: `龍之獨裁者：送墓青眼白龍（${h.at(s, target).zone === "hand" ? "手牌" : "牌組"}）並登場`,
+          origin: "hand", choices: [target], score: 54,
+          cost: state => {
+            const zone = h.at(state, target)?.zone;
+            if (!once(state, p, "dictatorSummon") || !h.send(state, target, "cost")) return false;
+            if (zone === "deck") h.shuffle(state, p);
+            return true;
+          },
+          resolve: (state, position) => summonFrom(state, p, uid, "hand", h, position)
+        }, h));
+    }
+    if (alreadyUsed(s, p, "dictatorRevive") || !freeSlot(s, p)) return [];
+    return h.ids(s, p, "hand").filter(cost => mentionsBlueEyes.has(h.card(s, cost)?.code))
+      .flatMap(cost => {
+        const targets = blueEyesTargets(s, p, ["gy"], h)
+          .filter(target => h.canSummon(s, target, p) && h.canTarget(s, target, p));
+        if (targets.length && isBlueEyesWhite(s, cost, h)) targets.push(cost);
+        return targets.flatMap(target => summonEffects(p, uid, {
+          label: `龍之獨裁者：捨棄 ${h.name(s, cost)}，復活 ${h.name(s, target)}`,
+          choices: cost === target ? [target] : [cost, target], targets: [target], score: 68,
+          cost: state => once(state, p, "dictatorRevive") && h.send(state, cost, "cost"),
+          resolve: (state, position) => summonFrom(state, p, target, "gy", h, position)
+        }, h));
+      });
+  }
+
+  function combinations(ids, size, from = 0, prefix = []) {
+    if (size === 0) return [prefix];
+    const results = [];
+    for (let i = from; i <= ids.length - size; i++) {
+      results.push(...combinations(ids, size - 1, i + 1, [...prefix, ids[i]]));
+    }
+    return results;
+  }
+
+  function levianeerSummons(s, p, source, h) {
+    if (!freeSlot(s, p)) return [];
+    const materials = h.ids(s, p, "gy").filter(uid => ["light", "dark"].includes(h.card(s, uid)?.attribute));
+    return combinations(materials, 3).flatMap(used => positions.map(([position, display]) => choice(p, source, used,
+      `混源龍：除外 ${used.map(uid => h.name(s, uid)).join("、")}後登場（${display}）`,
+      state => {
+        if (!used.every(uid => h.at(state, uid)?.zone === "gy")) return;
+        const attributes = new Set(used.map(uid => h.card(state, uid).attribute));
+        const mode = attributes.size > 1 ? "mixed" : [...attributes][0];
+        for (const uid of used) h.move(state, uid, p, "banished");
+        h.unit(state, source).levianeerSummon = mode;
+        summonFrom(state, p, source, "hand", h, position, { proper: true, method: "special" });
+        delete h.unit(state, source).levianeerSummon;
+      }, 48, "specialSummon")));
+  }
+
+  function highLevelDragonSummons(s, p, source, h) {
+    if (!freeSlot(s, p)) return [];
+    return h.ids(s, p, "hand").filter(uid => (h.card(s, uid)?.lvl ?? 0) >= 8).flatMap(uid =>
+      positions.map(([position, display]) => choice(p, source, [uid],
+        `堅甲戰龍：送墓 ${h.name(s, uid)}並登場（${display}）`, state => {
+          if (h.send(state, uid, "cost")) summonFrom(state, p, source, "hand", h, position);
+        }, 35, "specialSummon")));
+  }
+
+  function riderActions(s, p, source, h) {
+    if (!s.players[p].st.some(uid => uid == null)) return [];
+    return h.ids(s, p, "mon").filter(uid =>
+      faceUp(s, uid, h) && h.isNormal(s, uid) && h.isDragon(s, uid) && h.canTarget(s, uid, p))
+      .map(uid => effect(p, source, {
+        label: `暴風龍的防人：裝備給 ${h.name(s, uid)}`,
+        origin: h.at(s, source).zone, targets: [uid], score: 38,
+        resolve: state => {
+          const location = h.at(state, source);
+          if (!location || !["hand", "mon"].includes(location.zone) || !faceUp(state, uid, h)) return;
+          if (h.move(state, source, p, "st", undefined, "face")) {
+            h.unit(state, source).riderEquippedTo = uid;
+            h.log(state, `暴風龍的防人裝備給${h.name(state, uid)}。`);
+          }
+        }
+      }, h));
+  }
+
+  function mainActions(s, p, h) {
+    if (s.active !== p || !["main1", "main2"].includes(s.phase)) return [];
+    const actions = [];
+    for (const source of known(s, p, ["hand", "mon", "gy"], h)) {
+      const zone = h.at(s, source).zone;
+      const code = h.card(s, source)?.code;
+      if (zone === "mon" && (!faceUp(s, source, h) || !available(s, source, h))) continue;
+
+      if (code === ID.sage && zone === "hand") {
+        actions.push(...replacementTargets(s, p, source, "deck", "sageReplace", h));
+      } else if (code === ID.protector && zone === "mon") {
+        actions.push(...replacementTargets(s, p, source, "hand", "protectorReplace", h));
+      } else if (code === ID.master && zone === "gy") {
+        actions.push(...replacementTargets(s, p, source, "gy", "masterReplace", h));
+      } else if (code === ID.kaibaman && zone === "mon") {
+        for (const target of byId(s, p, "hand", ID.blueEyes, h)) {
+          actions.push(...summonEffects(p, source, {
+            label: "海馬人：解放自己，從手牌特殊召喚青眼白龍", choices: [target], score: 64,
+            cost: state => h.send(state, source, "cost"),
+            resolve: (state, position) => summonFrom(state, p, target, "hand", h, position)
+          }, h));
+        }
+      } else if (code === ID.dictator && zone !== "gy") {
+        actions.push(...dictatorActions(s, p, source, zone, h));
+      } else if (code === ID.hardened && zone === "hand") {
+        actions.push(...highLevelDragonSummons(s, p, source, h));
+      } else if (code === ID.levianeer && zone === "hand") {
+        actions.push(...levianeerSummons(s, p, source, h));
+      } else if (code === ID.ancients && zone === "gy" && !alreadyUsed(s, p, "ancientsRecover")) {
+        for (const target of blueEyesTargets(s, p, ["gy"], h).filter(uid => h.canTarget(s, uid, p))) {
+          actions.push(effect(p, source, {
+            label: `太古的白石：除外自己，回收 ${h.name(s, target)}`,
+            origin: "gy", targets: [target], score: 32,
+            cost: state => once(state, p, "ancientsRecover") && h.move(state, source, p, "banished"),
+            resolve: state => {
+              if (h.at(state, target)?.zone === "gy") addToHand(state, p, target, h);
+            }
+          }, h));
+        }
+      } else if (code === ID.carboneddon && zone === "gy" && !alreadyUsed(s, p, "carboneddon")) {
+        const targets = known(s, p, ["hand", "deck"], h).filter(uid =>
+          h.isNormal(s, uid) && h.isDragon(s, uid) && h.card(s, uid).lvl <= 7 && h.canSummon(s, uid, p));
+        for (const target of targets) {
+          const targetZone = h.at(s, target).zone;
+          actions.push(effect(p, source, {
+            label: `碳素龍：除外自己，以守備表示特殊召喚 ${h.name(s, target)}`,
+            origin: "gy", choices: [target], score: 36, ash: true,
+            cost: state => once(state, p, "carboneddon") && h.move(state, source, p, "banished"),
+            resolve: state => summonFrom(state, p, target, targetZone, h, "def")
+          }, h));
+        }
+      } else if (code === ID.honest && zone === "mon") {
+        actions.push(effect(p, source, {
+          label: "歐尼斯特：回到手牌", score: 18,
+          resolve: state => {
+            if (faceUp(state, source, h)) addToHand(state, h.unit(state, source).owner, source, h);
+          }
+        }, h));
+      } else if (code === ID.rider && zone !== "gy") {
+        actions.push(...riderActions(s, p, source, h));
+      }
+    }
+    return actions;
+  }
+
+  function spiritSwapActions(s, p, source, h) {
+    if (!h.unit(s, source).summonedBySynchro) return [];
+    return h.ids(s, p, "extra").filter(uid => {
+      const card = h.card(s, uid);
+      return card?.type === "synchro" && card.attribute === "light" && h.isDragon(s, uid) && card.code !== ID.spirit;
+    }).map(target => effect(p, source, {
+      label: `青眼精靈龍：解放自己，從額外牌組叫出 ${h.name(s, target)}`,
+      choices: [target], score: s.pending?.targets?.includes(source) ? 70 : 9,
+      cost: state => h.send(state, source, "cost"),
+      resolve: state => {
+        if (summonFrom(state, p, target, "extra", h, "def")) {
+          h.unit(state, target).spiritDestroyAt = state.turn;
+        }
+      }
+    }, h));
+  }
+
+  function maidenOnAttack(s, p, source, h) {
+    const dragons = known(s, p, ["hand", "deck", "gy"], h)
+      .filter(uid => isBlueEyesWhite(s, uid, h) && h.canSummon(s, uid, p));
+    return [...dragons, null].flatMap(target => {
+      const where = target ? { hand: "手牌", deck: "牌組", gy: "墓地" }[h.at(s, target).zone] : "";
+      const targetZone = target ? h.at(s, target).zone : "";
+      const options = {
+        label: `少女：無效攻擊並切換表示${where ? `，從${where}召喚青眼白龍` : ""}`,
+        choices: target ? [target] : [], score: 72, ash: true,
+        cost: state => once(state, p, "maiden"),
+        resolve: (state, position) => {
+          if (h.cancelAttack(state) === false || !faceUp(state, source, h)) return;
+          const unit = h.unit(state, source);
+          unit.position = unit.position === "atk" ? "def" : "atk";
+          if (target) summonFrom(state, p, target, targetZone, h, position);
+        }
+      };
+      return target ? summonEffects(p, source, options, h) : [effect(p, source, options, h)];
+    });
+  }
+
+  function nuitResponses(s, p, source, h) {
+    if (alreadyUsed(s, p, source + ":nuit")) return [];
+    const targets = known(s, p, ["hand", "deck", "gy"], h).filter(uid =>
+      h.isNormal(s, uid) && h.isDragon(s, uid) && h.canSummon(s, uid, p));
+    if (!targets.length) {
+      return [effect(p, source, {
+        label: "努特龍：處理被指定時的效果", required: true, ash: true,
+        cost: state => once(state, p, source + ":nuit"),
+        resolve: state => h.log(state, "努特龍目前沒有可特殊召喚的怪獸。")
+      }, h)];
+    }
+    return targets.flatMap(uid => {
+      const zone = h.at(s, uid).zone;
+      return summonEffects(p, source, {
+        label: `努特龍：特殊召喚 ${h.name(s, uid)}（攻守歸零）`, choices: [uid], score: 41, required: true, ash: true,
+        cost: state => once(state, p, source + ":nuit"),
+        resolve: (state, position) => {
+          if (!summonFrom(state, p, uid, zone, h, position)) return;
+          h.unit(state, uid).baseAtk = 0;
+          h.unit(state, uid).baseDef = 0;
+        }
+      }, h);
+    });
+  }
+
+  function honestResponses(s, p, pending, h) {
+    if (!pending.source || !pending.target) return [];
+    const ally = pending.actor === p ? pending.source : pending.target;
+    const rival = pending.actor === p ? pending.target : pending.source;
+    if (!faceUp(s, ally, h) || h.card(s, ally)?.attribute !== "light") return [];
+    return byId(s, p, "hand", ID.honest, h).map(source => effect(p, source, {
+      label: `歐尼斯特：讓 ${h.name(s, ally)} 增加 ${h.atk(s, rival)} 攻擊力`,
+      origin: "hand", choices: [ally], score: h.atk(s, ally) <= h.atk(s, rival) ? 88 : 15,
+      cost: state => h.send(state, source, "cost"),
+      resolve: state => {
+        if (!faceUp(state, ally, h)) return;
+        const unit = h.unit(state, ally);
+        const gain = h.atk(state, rival);
+        unit.tempAtk = (unit.tempAtk || 0) + gain;
+        h.log(state, `${h.name(state, ally)}增加 ${gain} 攻擊力直到回合結束。`);
+      }
+    }, h));
+  }
+
+  function responses(s, p, pending, h) {
+    if (pending.tags?.counter) return [];
+    if (pending.type === "attack" && pending.stage === "damage") return honestResponses(s, p, pending, h);
+    const actions = [];
+    for (const source of h.ids(s, p, "mon")) {
+      if (!faceUp(s, source, h) || !available(s, source, h)) continue;
+      const code = h.card(s, source)?.code;
+      if (code === ID.maiden && !alreadyUsed(s, p, "maiden")) {
+        if (pending.type === "attack" && pending.stage === "declare" && pending.target === source) {
+          actions.push(...maidenOnAttack(s, p, source, h));
+        } else if (pending.type === "effect" && pending.targets.includes(source)) {
+          actions.push(...known(s, p, ["hand", "deck", "gy"], h)
+            .filter(uid => isBlueEyesWhite(s, uid, h) && h.canSummon(s, uid, p))
+            .flatMap(uid => summonChoices(s, p, source, uid, "少女回應指定效果", h, { key: "maiden", score: 68, ash: true })));
+        }
+      } else if (code === ID.nuit && pending.type === "effect" && pending.targets.includes(source)) {
+        actions.push(...nuitResponses(s, p, source, h));
+      } else if (code === ID.spirit) {
+        if (pending.type === "effect" && pending.origin === "gy" && !alreadyUsed(s, p, source + ":spiritNegate")) {
+          actions.push(effect(p, source, {
+            label: `青眼精靈龍：無效墓地效果「${pending.label}」`, score: pending.actor === p ? 0 : 90,
+            cost: state => once(state, p, source + ":spiritNegate"),
+            resolve: state => h.negatePending(state)
+          }, h));
+        }
+        if (["effect", "attack", "phase"].includes(pending.type)) {
+          actions.push(...spiritSwapActions(s, p, source, h));
+        }
+      }
+    }
+    return actions;
+  }
+
+  function collect(s, p, h) {
+    if (s.pending) return responses(s, p, s.pending, h);
+    const actions = mainActions(s, p, h);
+    if (s.active === p && !["draw", "standby"].includes(s.phase)) {
+      for (const source of byId(s, p, "mon", ID.spirit, h)) {
+        if (faceUp(s, source, h) && available(s, source, h)) actions.push(...spiritSwapActions(s, p, source, h));
+      }
+    }
+    return actions;
+  }
+
+  function searchTrigger(s, p, source, zone, candidates, label, h) {
+    const choices = candidates.map(uid => effect(p, source, {
+      label: `${label}：將 ${h.name(s, uid)} 加入手牌`, choices: [uid],
+      targets: zone === "gy" ? [uid] : [], ash: zone === "deck",
+      score: matches(s, uid, ID.maiden, h) ? 66 : 42,
+      resolve: state => {
+        if (h.at(state, uid)?.zone === zone) addToHand(state, p, uid, h);
+      }
+    }, h));
+    if (choices.length) h.queue(s, p, choices, { label });
+  }
+
+  function brotaurSearch(s, p, source, h) {
+    if (alreadyUsed(s, p, "brotaurSearch")) return;
+    const possible = onField(s, h).filter(uid => faceUp(s, uid, h) && h.canTarget(s, uid, p));
+    const choices = possible.flatMap(target => {
+      const card = h.card(s, target);
+      const searches = h.ids(s, p, "deck").filter(uid => {
+        const c = h.card(s, uid);
+        return c.species === card.species && c.attribute === card.attribute && c.en !== card.en;
+      });
+      return searches.flatMap(uid => h.ids(s, p, "hand").map(discard => effect(p, source, {
+        label: `妖醒龍：指定 ${h.name(s, target)}，捨棄 ${h.name(s, discard)}，檢索 ${h.name(s, uid)}`,
+        choices: [target, discard, uid], targets: [target], score: 36, ash: true,
+        cost: state => once(state, p, "brotaurSearch"),
+        resolve: state => {
+          if (!faceUp(state, target, h) || !h.send(state, discard, "effect")) return;
+          addToHand(state, p, uid, h);
+        }
+      }, h)));
+    });
+    if (choices.length) h.queue(s, p, choices, { label: "妖醒龍的檢索效果" });
+  }
+
+  function levianeerTrigger(s, p, source, mode, h) {
+    if (alreadyUsed(s, p, "levianeer")) return;
+    const create = (label, choices, resolve, score = 55) => effect(p, source, {
+      label, choices, score, cost: state => once(state, p, "levianeer"),
+      resolve: state => {
+        resolve(state);
+        h.unit(state, source).noAttackUntil = state.turn;
+      }
+    }, h);
+    let actions = [];
+    if (mode === "light") {
+      actions = h.ids(s, p, "gy").filter(uid => h.canSummon(s, uid, p)).map(uid => create(
+        `混源龍：以守備表示復活 ${h.name(s, uid)}`, [uid],
+        state => summonFrom(state, p, uid, "gy", h, "def")));
+    } else if (mode === "dark" && s.players[1 - p].hand.length) {
+      actions = [create("混源龍：將對手隨機一張手牌洗回牌組", [], state => {
+        const hand = state.players[1 - p].hand;
+        if (!hand.length) return;
+        h.move(state, hand[Math.floor(h.random(state) * hand.length)], 1 - p, "deck");
+        h.shuffle(state, 1 - p);
+      })];
+    } else if (mode === "mixed") {
+      const cards = onField(s, h);
+      const title = uid => {
+        const location = h.at(s, uid);
+        if (location.player === p || h.unit(s, uid).position !== "set") return h.name(s, uid);
+        return `對手覆蓋的${location.zone === "mon" ? "怪獸" : "魔法／陷阱"} ${location.index + 1}`;
+      };
+      actions = [...combinations(cards, 1), ...combinations(cards, 2)].map(uids => create(
+        `混源龍：破壞 ${uids.map(title).join("、")}`, uids,
+        state => {
+          for (const uid of uids) {
+            if (["mon", "st", "field"].includes(h.at(state, uid)?.zone)) h.destroy(state, uid, "effect", p);
+          }
+        }, uids.filter(uid => h.at(s, uid)?.player !== p).length * 38));
+    }
+    if (actions.length) h.queue(s, p, actions, { label: "混源龍的召喚效果" });
+  }
+
+  function summoned(s, { uid, actor: p, method, faceUp: shown }, h) {
+    if (!shown || !available(s, uid, h)) return;
+    const normal = method === "normal" || method === "extraNormal";
+    const code = h.card(s, uid)?.code;
+    if (code === ID.sage && normal) {
+      const eligible = h.ids(s, p, "deck").filter(target =>
+        eligibleTuner(s, target, h) && !matches(s, target, ID.sage, h));
+      searchTrigger(s, p, uid, "deck", eligible, "賢士的召喚效果", h);
+    } else if (code === ID.protector && normal && freeSlot(s, p)) {
+      const eligible = h.ids(s, p, "hand").filter(target => eligibleTuner(s, target, h));
+      const actions = eligible.flatMap(target => summonChoices(s, p, uid, target, "護人的召喚效果", h));
+      if (actions.length) h.queue(s, p, actions, { label: "護人的召喚效果" });
+    } else if (code === ID.master && normal) {
+      const eligible = h.ids(s, p, "gy").filter(target => eligibleTuner(s, target, h) && h.canTarget(s, target, p));
+      searchTrigger(s, p, uid, "gy", eligible, "祭司的召喚效果", h);
+    } else if (code === ID.azure && !normal && method !== "flip") {
+      h.queue(s, p, [effect(p, uid, {
+        label: "蒼眼銀龍：保護目前己方場上的龍族怪獸", score: 80,
+        resolve: state => {
+          for (const dragon of h.ids(state, p, "mon")) {
+            if (!faceUp(state, dragon, h) || !h.isDragon(state, dragon)) continue;
+            const unit = h.unit(state, dragon);
+            unit.protectTargetingUntil = state.turn + 1;
+            unit.protectDestructionUntil = state.turn + 1;
+          }
+          h.log(state, "己方目前的龍族怪獸直到下回合結束免於效果指定或效果破壞。");
+        }
+      }, h)], { optional: false, label: "蒼眼銀龍的保護效果" });
+    } else if (code === ID.spirit) {
+      h.unit(s, uid).summonedBySynchro = method === "synchro";
+    } else if (code === ID.brotaur && !normal && method !== "flip") {
+      brotaurSearch(s, p, uid, h);
+    } else if (code === ID.levianeer && h.unit(s, uid).levianeerSummon) {
+      levianeerTrigger(s, p, uid, h.unit(s, uid).levianeerSummon, h);
+    }
+  }
+
+  function keeperTriggers(s, sent, p, h) {
+    if (alreadyUsed(s, p, "keeper") || !freeSlot(s, p)) return [];
+    const eligible = known(s, p, ["hand", "gy"], h).filter(uid => matches(s, uid, ID.keeper, h) && uid !== sent.uid);
+    return eligible.flatMap(uid => {
+      const zone = h.at(s, uid).zone;
+      const toRecover = h.isNormal(s, sent.uid)
+        ? h.ids(s, p, "gy").filter(target => h.isNormal(s, target) && h.isDragon(s, target)) : [];
+      return [null, ...toRecover].flatMap(target => summonEffects(p, uid, {
+        label: `守護者：特殊召喚自己${target ? `並回收 ${h.name(s, target)}` : ""}`,
+        origin: zone, choices: target ? [target] : [], score: target ? 60 : 42,
+        cost: state => once(state, p, "keeper"),
+        resolve: (state, position) => {
+          if (!summonFrom(state, p, uid, zone, h, position) || !target || h.at(state, target)?.zone !== "gy") return;
+          addToHand(state, p, target, h);
+        }
+      }, h));
+    });
+  }
+
+  function sentToGrave(s, sent, h) {
+    const { uid, owner, from, reason } = sent;
+    if (matches(s, uid, ID.legend, h)) {
+      const target = byId(s, owner, "deck", ID.blueEyes, h)[0];
+      h.queue(s, owner, [effect(owner, uid, {
+        label: target ? "傳說的白石：從牌組將青眼白龍加入手牌" : "處理傳說的白石的送墓效果",
+        origin: "gy", choices: target ? [target] : [], score: 70, ash: true,
+        resolve: state => {
+          if (h.at(state, target)?.zone === "deck") addToHand(state, owner, target, h);
+          else h.log(state, "牌組裡沒有青眼白龍可以加入手牌。");
+        }
+      }, h)], { optional: false, label: "傳說的白石送墓效果" });
+    } else if (matches(s, uid, ID.ancients, h)) {
+      h.unit(s, uid).ancientsSentTurn = s.turn;
+    }
+    if (from?.zone !== "mon" || sent.position === "set" || !h.isDragon(s, uid)
+      || matches(s, uid, ID.keeper, h) || !["effect", "battle", "destroy"].includes(reason)) return;
+    for (const p of [s.active, 1 - s.active]) {
+      const choices = keeperTriggers(s, sent, p, h);
+      if (choices.length) h.queue(s, p, choices, { label: "龍之靈廟的守護者的復活效果" });
+    }
+  }
+
+  function destroyed(s, destroyedEvent, h) {
+    const { owner, actor, uid: lost, reason, from } = destroyedEvent;
+    const p = from?.player ?? owner;
+    if (from?.zone !== "mon" || !h.isMonster(s, lost) || !freeSlot(s, p)
+      || (reason !== "battle" && !(reason === "effect" && actor === 1 - p))
+      || alreadyUsed(s, p, "brotaurRevive")) return;
+    const actions = known(s, p, ["hand", "gy"], h)
+      .filter(uid => uid !== lost && matches(s, uid, ID.brotaur, h)).flatMap(uid => {
+        const zone = h.at(s, uid).zone;
+        return summonEffects(p, uid, {
+          label: `妖醒龍：從${zone === "hand" ? "手牌" : "墓地"}特殊召喚自己`, origin: zone, score: 41,
+          cost: state => once(state, p, "brotaurRevive"),
+          resolve: (state, position) => {
+            if (summonFrom(state, p, uid, zone, h, position)) h.unit(state, uid).banishOnLeave = true;
+          }
+        }, h);
+      });
+    if (actions.length) h.queue(s, p, actions, { label: "妖醒龍的復活效果" });
+  }
+
+  function phaseEffects(s, { phase, actor: p }, h) {
+    if (phase === "standby") {
+      for (const source of byId(s, p, "mon", ID.azure, h)) {
+        if (!faceUp(s, source, h) || !available(s, source, h)) continue;
+        const choices = h.ids(s, p, "gy").filter(uid => h.isNormal(s, uid) && h.canSummon(s, uid, p) && h.canTarget(s, uid, p))
+          .flatMap(uid => summonEffects(p, source, {
+            label: `蒼眼銀龍：復活 ${h.name(s, uid)}`, targets: [uid], score: h.atk(s, uid) > 0 ? 66 : 34,
+            cost: state => once(state, p, source + ":azureRevive"),
+            resolve: (state, position) => summonFrom(state, p, uid, "gy", h, position)
+          }, h));
+        if (choices.length) h.queue(s, p, choices, { label: "蒼眼銀龍的準備階段效果" });
+      }
+    } else if (phase === "end") {
+      for (const controller of [p, 1 - p]) {
+        for (const source of byId(s, controller, "gy", ID.ancients, h)) {
+          if (h.unit(s, source).ancientsSentTurn !== s.turn || alreadyUsed(s, controller, source + ":ancientsEnd")) continue;
+          const choices = blueEyesTargets(s, controller, ["deck"], h)
+            .filter(uid => h.canSummon(s, uid, controller)).flatMap(uid => summonChoices(
+              s, controller, source, uid, "太古的白石", h, { origin: "gy", key: source + ":ancientsEnd", score: 75 }));
+          if (choices.length) h.queue(s, controller, choices, { label: "太古的白石的結束階段效果" });
+        }
+      }
+    }
+  }
+
+  function endSpiritEffect(s, h) {
+    for (const p of [s.active, 1 - s.active]) {
+      for (const uid of h.ids(s, p, "mon")) {
+        if (h.unit(s, uid).spiritDestroyAt !== s.turn) continue;
+        delete h.unit(s, uid).spiritDestroyAt;
+        h.destroy(s, uid, "effect", p);
+      }
+    }
+  }
+
+  function moved(s, movement, h) {
+    if (movement.from?.zone === "mon"
+      && (movement.to?.zone !== "mon" || h.unit(s, movement.uid).position === "set")) {
+      for (const p of [0, 1]) {
+        for (const uid of byId(s, p, "st", ID.rider, h)) {
+          if (h.unit(s, uid).riderEquippedTo === movement.uid) {
+            delete h.unit(s, uid).riderEquippedTo;
+            h.send(s, uid, "effect");
+          }
+        }
+      }
+      const unit = h.unit(s, movement.uid);
+      delete unit.baseAtk;
+      delete unit.baseDef;
+      delete unit.tributeProtection;
+      delete unit.summonedBySynchro;
+      delete unit.protectTargetingUntil;
+      delete unit.protectDestructionUntil;
+      delete unit.spiritDestroyAt;
+      delete unit.noAttackUntil;
+      for (const player of s.players) {
+        for (const key of ["nuit", "spiritNegate", "azureRevive"]) {
+          delete player.flags[movement.uid + ":" + key];
+        }
+      }
+    }
+    if (movement.from?.zone === "st" && movement.to?.zone !== "st") {
+      delete h.unit(s, movement.uid).riderEquippedTo;
+    }
+    if (movement.from?.zone === "gy" && movement.to?.zone !== "gy") {
+      delete h.unit(s, movement.uid).ancientsSentTurn;
+    }
+  }
+
+  function event(s, data, h) {
+    if (data.type === "summon") summoned(s, data, h);
+    else if (data.type === "send") sentToGrave(s, data, h);
+    else if (data.type === "destroy") destroyed(s, data, h);
+    else if (data.type === "phase") phaseEffects(s, data, h);
+    else if (data.type === "phaseExit" && data.phase === "end") endSpiritEffect(s, h);
+    else if (data.type === "move") moved(s, data, h);
+  }
+
+  function controlsAttackTargets(s, defender, h) {
+    const monsters = h.ids(s, defender, "mon").filter(uid => faceUp(s, uid, h));
+    return monsters.some(uid => h.isBlueEyes(s, uid))
+      && monsters.some(uid => matches(s, uid, ID.dictator, h) && available(s, uid, h));
+  }
+
+  function battleBonus(s, uid, target, h) {
+    return target && matches(s, uid, ID.carboneddon, h) && available(s, uid, h)
+      && h.card(s, target)?.attribute === "fire" ? 1000 : 0;
+  }
+
+  function equippedRider(s, uid, h) {
+    return [0, 1].flatMap(p => byId(s, p, "st", ID.rider, h))
+      .find(rider => h.unit(s, rider).riderEquippedTo === uid);
+  }
+
+  function protectDestruction(s, uid, reason, actor, h) {
+    const unit = h.unit(s, uid);
+    if (reason === "effect" && (unit.protectDestructionUntil >= s.turn || unit.tributeProtection)) {
+      h.log(s, `${h.name(s, uid)}受到保護，免於效果破壞。`);
+      return true;
+    }
+    const rider = equippedRider(s, uid, h);
+    if (rider && h.destroy(s, rider, reason, actor)) {
+      h.log(s, `暴風龍的防人代替${h.name(s, uid)}被破壞。`);
+      return true;
+    }
+    return false;
+  }
+
+  function onTribute(s, uid, materials, h) {
+    if (faceUp(s, uid, h) && (h.card(s, uid)?.lvl ?? 0) >= 7 && materials.some(target => matches(s, target, ID.hardened, h))) {
+      h.unit(s, uid).tributeProtection = true;
+    }
+  }
+
+  function preventsMultiSummon(s, h) {
+    return [0, 1].some(p => byId(s, p, "mon", ID.spirit, h)
+      .some(uid => faceUp(s, uid, h) && available(s, uid, h)));
+  }
+
+  window.SDRB_DUEL_MONSTERS = {
+    collect, event, controlsAttackTargets, battleBonus, protectDestruction, onTribute,
+    preventsMultiSummon, pierces: (s, uid, h) => Boolean(equippedRider(s, uid, h))
+  };
+}());
+
+  </script>
+  <script>
+(() => {
+  "use strict";
+
+  const codeOf = (s, uid) => s.units[uid]?.code;
+  const isCode = (s, uid, number) => codeOf(s, uid) === "SDRB-AE" + number;
+  const isWhiteDragon = (s, uid) => isCode(s, uid, "001") || (
+    isCode(s, uid, "P01") && ["atk", "def"].includes(s.units[uid]?.position)
+  );
+  const isMain = (s, player) => !s.pending && s.active === player && ["main1", "main2"].includes(s.phase);
+  const faceUp = (s, uid) => uid != null && s.units[uid].position !== "set";
+  const flagUsed = (s, p, key) => s.players[p].flags[key] === s.turn;
+  const markUsed = (s, p, key) => { if (key) s.players[p].flags[key] = s.turn; };
+  const fieldAt = (s, h, uid, player) => h.at(s, uid)?.zone === "mon" &&
+    (player == null || h.at(s, uid)?.player === player) && faceUp(s, uid);
+  const canAttack = (s, uid) => s.units[uid].position === "atk" && !s.units[uid].cannotAttack;
+  const inZone = (s, h, uid, p, zone) => {
+    const location = h.at(s, uid);
+    return location?.zone === zone && location.player === p;
+  };
+  const positions = [["atk", "攻擊"], ["def", "守備"]];
+  const trueLightTargets = new Set(["023", "025"]);
+  const limitedActivations = new Set(["021", "022", "023", "024", "025", "029", "039"]);
+
+  const freelySummonableFromHand = (s, uid) => !isCode(s, uid, "018") && !isCode(s, uid, "P01");
+
+  function choosePairs(values) {
+    return values.flatMap((first, index) => values.slice(index + 1).map(second => [first, second]));
+  }
+
+  function handReturn(s, h, uid) {
+    const owner = s.units[uid].owner;
+    h.move(s, uid, owner, ["synchro", "fusion", "link", "xyz"].includes(h.card(s, uid).type) ? "extra" : "hand");
+  }
+
+  function moveSt(s, h, uid, p, position) {
+    const slot = s.players[p].st.indexOf(null);
+    return slot >= 0 && h.move(s, uid, p, "st", slot, position);
+  }
+
+  function quickWindow(s, p, allowDamage = false) {
+    if (!allowDamage && s.pending?.type === "attack" && s.pending.stage === "damage") return false;
+    if (s.pending?.type === "summon" || s.pending?.tags?.counter) return false;
+    return s.pending ? s.pending.responder === p : s.active === p;
+  }
+
+  function collect(s, p, h) {
+    const actions = [];
+    const self = s.players[p];
+    const opponent = s.players[1 - p];
+    const hand = h.ids(s, p, "hand");
+    const deck = h.ids(s, p, "deck").sort((a, b) => codeOf(s, a).localeCompare(codeOf(s, b)));
+    const gy = h.ids(s, p, "gy");
+    const ownFace = h.ids(s, p, "mon").filter(uid => faceUp(s, uid));
+    const oppFace = h.ids(s, 1 - p, "mon").filter(uid => faceUp(s, uid));
+    const summonable = uid => h.canSummon(s, uid, p);
+    const canTarget = uid => h.canTarget(s, uid, p);
+    const dragons = list => list.filter(uid => h.isDragon(s, uid));
+    const named = uid => h.name(s, uid);
+    const main = isMain(s, p);
+    const quick = quickWindow(s, p);
+    const firstFree = self.st.indexOf(null);
+
+    function add(source, text, options = {}) {
+      const card = h.card(s, source);
+      const location = h.at(s, source);
+      const clause = options.mode === "effect" ? "效果" : "發動";
+      const actionLabel = options.label ?? clause + card.zh + (text ? "｜" + text : "");
+      const displayTargets = options.choices ?? options.targets ?? [];
+      actions.push({
+        kind: "effect",
+        actor: p,
+        source,
+        targets: displayTargets,
+        label: actionLabel,
+        group: card.zh,
+        score: options.score ?? 48,
+        data: options.data,
+        apply(state) {
+          const { mode = "activation" } = options;
+          const activation = mode === "activation";
+          const persistent = ["field", "continuous", "equip"].includes(card.subtype);
+          const loc = h.at(state, source);
+          if (!loc || loc.zone !== location.zone || loc.player !== p) return;
+          if (activation) {
+            if (card.subtype === "field") {
+              const prior = state.players[p].field;
+              if (prior != null && prior !== source) h.send(state, prior, "rule");
+              if (!h.move(state, source, p, "field", undefined, "face")) return;
+            } else if (location.zone === "hand") {
+              if (!moveSt(state, h, source, p, "face")) return;
+            } else {
+              h.unit(state, source).position = "face";
+            }
+            h.unit(state, source).activating = true;
+          }
+          options.cost?.(state);
+          markUsed(state, p, options.once);
+          const origin = location.zone === "gy" ? "gy" :
+            card.type === "trap" ? "trap" : card.subtype === "field" ? "field" : "spell";
+          const onField = next => ["field", "st"].includes(h.at(next, source)?.zone);
+          h.startEffect(state, {
+            actor: p,
+            source,
+            targets: options.targets ?? [],
+            origin,
+            label: actionLabel,
+            tags: { cardActivation: activation, counter: card.subtype === "counter", ash: options.ash === true },
+            resolve(next) {
+              if (activation) h.unit(next, source).activating = false;
+              if (!persistent || onField(next) || location.zone === "gy") options.resolve?.(next);
+              if (activation && !persistent && onField(next)) h.send(next, source, "rule");
+            },
+            cancel(next, context) {
+              if (activation) {
+                const sourceUnit = h.unit(next, source);
+                sourceUnit.activating = false;
+                if (context?.effectOnly) {
+                  if (!persistent && onField(next)) h.send(next, source, "rule");
+                  return;
+                }
+                if (options.once && limitedActivations.has(card.code.slice(-3))) delete next.players[p].flags[options.once];
+                if (onField(next)) {
+                  sourceUnit.negatedActivation = true;
+                  h.destroy(next, source, "effect", 1 - p);
+                  delete sourceUnit.negatedActivation;
+                }
+              }
+            }
+          });
+        }
+      });
+    }
+
+    function collectSummon(source, uid, effectName, options = {}) {
+      for (const [position, display] of h.card(s, uid).type === "link" ? positions.slice(0, 1) : positions) {
+        add(source, effectName + named(uid) + "（" + display + "）", {
+          ...options,
+          resolve(state) {
+            if (options.before?.(state) === false) return;
+            const origin = h.at(state, uid);
+            if (h.summon(state, uid, p, position)) {
+              if (origin?.zone === "deck") h.shuffle(state, p);
+              options.after?.(state, uid);
+            } else options.onFailed?.(state, uid);
+          }
+        });
+      }
+    }
+
+    const sourceCards = [...hand, ...h.ids(s, p, "st"), ...h.ids(s, p, "field")];
+    for (const source of sourceCards) {
+      const card = h.card(s, source);
+      const unit = h.unit(s, source);
+      const location = h.at(s, source);
+      if (card.pool !== "fixed" || !["spell", "trap"].includes(card.type)) continue;
+      const inHand = location.zone === "hand";
+      const freshSet = unit.setTurn === s.turn || unit.setTurn > s.turn;
+      const set = !inHand && unit.position === "set";
+      const faced = !inHand && unit.position !== "set" && !unit.activating;
+      const slowReady = main && (set || inHand && (firstFree >= 0 || card.subtype === "field"));
+      const quickReady = quick && (set && !freshSet || inHand && s.active === p && firstFree >= 0);
+      const trapReady = (quick && set && !freshSet);
+
+      if (isCode(s, source, "021") && slowReady && !flagUsed(s, p, "dragonShrineTurn")) {
+        for (const first of dragons(deck)) {
+          const secondChoices = h.isNormal(s, first) ? [null, ...dragons(deck).filter(uid => uid !== first)] : [null];
+          for (const second of secondChoices) {
+            const sends = second ? [first, second] : [first];
+            add(source, "送墓 " + sends.map(named).join("、"), {
+              once: "dragonShrineTurn",
+              ash: true,
+              choices: sends,
+              score: h.isNormal(s, first) && second ? (isWhiteDragon(s, first) ? 84 : 70) : 50,
+              resolve(state) {
+                if (!inZone(state, h, first, p, "deck") || !h.send(state, first)) return;
+                if (second && inZone(state, h, first, p, "gy") && inZone(state, h, second, p, "deck")) h.send(state, second);
+                h.shuffle(state, p);
+              }
+            });
+          }
+        }
+      }
+
+      if (isCode(s, source, "022") && quickReady && !flagUsed(s, p, "silverCryTurn")) {
+        for (const uid of dragons(gy).filter(uid => h.isNormal(s, uid) && summonable(uid))) {
+          collectSummon(source, uid, "復活 ", {
+            once: "silverCryTurn",
+            targets: [uid],
+            score: isWhiteDragon(s, uid) ? 94 : 73,
+            before: state => inZone(state, h, uid, p, "gy")
+          });
+        }
+      }
+
+      if (isCode(s, source, "023") && slowReady && ownFace.some(uid => isWhiteDragon(s, uid)) &&
+          opponent.mon.some(Boolean) && !flagUsed(s, p, "blueEyesAttackedTurn") &&
+          !ownFace.some(uid => isWhiteDragon(s, uid) && h.unit(s, uid).attacked)) {
+        add(source, "破壞對手全部怪獸", {
+          once: "burstAttackLockTurn",
+          score: 85,
+          resolve(state) {
+            for (const uid of h.ids(state, 1 - p, "mon")) h.destroy(state, uid, "effect", p);
+          }
+        });
+      }
+
+      if (isCode(s, source, "024") && quickReady && !flagUsed(s, p, "majestyTurn")) {
+        for (const cost of [...hand, ...deck].filter(uid => h.isBlueEyes(s, uid))) {
+          for (const uid of [...oppFace, ...ownFace].filter(canTarget)) {
+            add(source, "送墓 " + named(cost) + "，封鎖 " + named(uid) + " 的攻擊", {
+              once: "majestyTurn",
+              cost(state) {
+                const fromDeck = inZone(state, h, cost, p, "deck");
+                h.send(state, cost, "cost");
+                if (fromDeck) h.shuffle(state, p);
+              },
+              choices: [cost, uid],
+              targets: [uid],
+              score: s.pending?.source === uid && s.pending?.type === "attack" ? 92 : oppFace.includes(uid) ? 65 : 15,
+              resolve(state) {
+                if (!fieldAt(state, h, uid)) return;
+                h.unit(state, uid).cannotAttack = true;
+                if (state.pending?.type === "attack" && state.pending.source === uid) h.cancelAttack(state);
+              }
+            });
+          }
+        }
+      }
+
+      if (isCode(s, source, "025")) {
+        if (slowReady && !flagUsed(s, p, "visionActivationTurn")) {
+          add(source, "", { once: "visionActivationTurn", score: 25 });
+          if (hand.some(uid => isWhiteDragon(s, uid))) {
+            for (const uid of hand.filter(uid => h.isMonster(s, uid) && freelySummonableFromHand(s, uid) && summonable(uid))) {
+              collectSummon(source, uid, "展示青眼白龍後特召 ", {
+                once: "visionActivationTurn",
+                choices: [uid],
+                score: (h.card(s, uid).atk ?? 0) / 50 + 35,
+                before: state => inZone(state, h, uid, p, "hand")
+              });
+            }
+          }
+        }
+        if (faced && main && !flagUsed(s, p, "visionEffectTurn")) {
+          for (const target of ownFace.filter(canTarget)) {
+            const originalWhite = isCode(s, target, "001");
+            const canBounce = state => {
+              if (!fieldAt(state, h, target, p)) return false;
+              handReturn(state, h, target);
+              return inZone(state, h, target, h.unit(state, target).owner, "hand");
+            };
+            add(source, "將 " + named(target) + " 收回", {
+              mode: "effect", once: "visionEffectTurn", targets: [target], resolve: canBounce, score: 17
+            });
+            const isExtra = ["synchro", "fusion", "link", "xyz"].includes(h.card(s, target).type);
+            if (isExtra) continue;
+            const bounceHand = h.unit(s, target).owner === p ? [...hand, target] : hand;
+            const special = bounceHand.filter(uid => h.isMonster(s, uid) &&
+              freelySummonableFromHand(s, uid) && (originalWhite || h.isBlueEyes(s, uid)));
+            for (const uid of special) {
+              collectSummon(source, uid, "收回 " + named(target) + "，特召 ", {
+                mode: "effect",
+                once: "visionEffectTurn",
+                targets: [target],
+                choices: [target, uid],
+                score: 30 + Math.max(0, ((h.card(s, uid).atk ?? 0) - h.atk(s, target)) / 32),
+                before: state => canBounce(state) && inZone(state, h, uid, p, "hand")
+              });
+            }
+          }
+        }
+      }
+
+      if (isCode(s, source, "026") && slowReady) {
+        add(source, "", { score: ownFace.some(uid => isCode(s, uid, "005")) ? 68 : 33 });
+      }
+
+      if (isCode(s, source, "027") && slowReady && !h.ids(s, p, "st").some(uid => faceUp(s, uid) && isCode(s, uid, "027"))) {
+        const blueEyes = gy.filter(uid => h.isBlueEyes(s, uid));
+        if (blueEyes.length < 3) continue;
+        for (const uid of blueEyes.filter(summonable)) {
+          collectSummon(source, uid, "裝備並復活 ", {
+            targets: [uid],
+            score: 87,
+            before(state) {
+              if (!inZone(state, h, uid, p, "gy")) return false;
+              h.unit(state, uid).negatedUntil = Number.POSITIVE_INFINITY;
+              return true;
+            },
+            after(state) {
+              h.unit(state, uid).negatedUntil = Number.POSITIVE_INFINITY;
+              h.unit(state, uid).beaconEquip = source;
+              h.unit(state, source).attachedTo = uid;
+            },
+            onFailed(state) { delete h.unit(state, uid).negatedUntil; }
+          });
+        }
+      }
+
+      if (isCode(s, source, "028") && slowReady) {
+        const matches = dragons(deck).filter(uid => h.card(s, uid).atk >= 3000 && h.card(s, uid).def <= 2500);
+        for (const cost of hand.filter(uid => uid !== source)) {
+          for (const search of [...matches.map(uid => [uid]), ...choosePairs(matches)]) {
+            add(source, "捨棄 " + named(cost) + "，檢索 " + search.map(named).join("、"), {
+              cost: state => h.send(state, cost, "discard"),
+              choices: [cost, ...search],
+              ash: true,
+              score: search.length > 1 ? 71 : 49,
+              resolve(state) {
+                for (const uid of search) if (inZone(state, h, uid, p, "deck")) h.move(state, uid, p, "hand");
+                h.shuffle(state, p);
+              }
+            });
+          }
+        }
+      }
+
+      if (isCode(s, source, "029") && slowReady && !flagUsed(s, p, "rhapsodyTurn") &&
+          ownFace.some(uid => h.card(s, uid).species === "Spellcaster")) {
+        const matches = dragons(gy).filter(summonable);
+        const singles = matches.filter(uid => h.isNormal(s, uid)).map(uid => [uid]);
+        const pairs = self.mon.filter(uid => uid == null).length >= 2 && !h.preventsMultiSummon(s)
+          ? choosePairs(matches).filter(list => list.some(uid => h.isNormal(s, uid)))
+          : [];
+        for (const list of [...singles, ...pairs]) {
+          const modes = list.length === 1 ? positions.map(pos => [pos]) :
+            positions.flatMap(first => positions.map(second => [first, second]));
+          for (const mode of modes) {
+            add(source, "復活 " + list.map((uid, index) => named(uid) + "（" + mode[index][1] + "）").join("、"), {
+              once: "rhapsodyTurn",
+              targets: list,
+              score: list.length > 1 ? 86 : 68,
+              resolve(state) {
+                markUsed(state, p, "noOpponentDamageTurn");
+                if (list.length > 1 && h.preventsMultiSummon(state)) return;
+                const remaining = list.map((uid, index) => [uid, mode[index][0]])
+                  .filter(([uid]) => inZone(state, h, uid, p, "gy"));
+                if (remaining.length > state.players[p].mon.filter(uid => uid == null).length) return;
+                for (const [uid, position] of remaining) h.summon(state, uid, p, position);
+              }
+            });
+          }
+        }
+      }
+
+      if (isCode(s, source, "030") && slowReady) add(source, "", { score: 36 });
+
+      if (isCode(s, source, "031") && slowReady) {
+        for (const uid of deck.filter(uid => h.card(s, uid).subtype === "field")) {
+          add(source, "檢索 " + named(uid), {
+            choices: [uid],
+            score: isCode(s, uid, "026") ? 73 : 53,
+            ash: true,
+            resolve(state) {
+              if (!inZone(state, h, uid, p, "deck")) return;
+              h.move(state, uid, p, "hand");
+              h.shuffle(state, p);
+            }
+          });
+        }
+      }
+
+      if ((isCode(s, source, "032") || isCode(s, source, "033")) && slowReady && deck.length >= 2) {
+        const tradeIn = isCode(s, source, "032");
+        const matches = hand.filter(uid => tradeIn ? h.card(s, uid).lvl === 8 :
+          h.isDragon(s, uid) && h.isTuner(s, uid) && h.card(s, uid).atk <= 1000);
+        for (const uid of matches) {
+          add(source, "捨棄 " + named(uid) + "，抽兩張", {
+            cost: state => h.send(state, uid, "discard"),
+            choices: [uid],
+            ash: true,
+            score: isCode(s, uid, "001") || isCode(s, uid, "012") ? 70 : 57,
+            resolve: state => h.draw(state, p, 2)
+          });
+        }
+      }
+
+      if (isCode(s, source, "034") && slowReady) {
+        const summons = [...hand, ...deck].filter(uid => h.card(s, uid).lvl === 1 && summonable(uid));
+        for (const cost of hand.filter(uid => h.isMonster(s, uid))) {
+          for (const uid of summons.filter(uid => uid !== cost)) {
+            collectSummon(source, uid, "送墓 " + named(cost) + "，特召 ", {
+              cost: state => h.send(state, cost, "cost"),
+              choices: [cost, uid],
+              ash: deck.includes(uid),
+              score: 58 + (isCode(s, uid, "005") ? 8 : 0),
+              before: state => ["hand", "deck"].includes(h.at(state, uid)?.zone)
+            });
+          }
+        }
+      }
+
+      if (isCode(s, source, "035") && quickReady) {
+        for (const uid of oppFace.filter(canTarget)) {
+          if (!["link"].includes(h.card(s, uid).type)) {
+            add(source, "切換 " + named(uid) + " 的表示形式", {
+              targets: [uid],
+              score: s.pending?.type === "attack" && s.pending.source === uid ? 92 : canAttack(s, uid) ? 56 : 26,
+              resolve(state) {
+                if (!fieldAt(state, h, uid, 1 - p)) return;
+                const target = h.unit(state, uid);
+                target.position = target.position === "atk" ? "def" : "atk";
+                if (state.pending?.type === "attack" && state.pending.source === uid && target.position !== "atk") h.cancelAttack(state);
+              }
+            });
+          }
+          for (const tribute of h.ids(s, p, "mon")) {
+            add(source, "解放 " + named(tribute) + "，暫時控制 " + named(uid), {
+              targets: [uid],
+              choices: [tribute, uid],
+              cost: state => h.send(state, tribute, "tribute"),
+              score: 38 + Math.max(0, (h.atk(s, uid) - h.atk(s, tribute)) / 55),
+              resolve(state) {
+                if (!fieldAt(state, h, uid, 1 - p)) return;
+                const target = h.unit(state, uid);
+                const former = h.at(state, uid);
+                const index = state.players[p].mon.indexOf(null);
+                if (index < 0 || !h.move(state, uid, p, "mon", index, target.position)) return;
+                target.controllerReturn = { player: former.player, index: former.index, turn: state.turn };
+                if (state.pending?.type === "attack" && state.pending.source === uid) h.cancelAttack(state);
+              }
+            });
+          }
+        }
+      }
+
+      if (isCode(s, source, "036") && (trapReady || faced && quick)) {
+        const mode = trapReady ? "activation" : "effect";
+        if (trapReady) add(source, "翻開", { score: 28 });
+        if (flagUsed(s, p, "trueLightTurn")) continue;
+        for (const uid of [...hand, ...gy].filter(uid => isWhiteDragon(s, uid) && summonable(uid))) {
+          collectSummon(source, uid, "特召 ", {
+            mode,
+            once: "trueLightTurn",
+            choices: [uid],
+            score: 92,
+            before: state => ["hand", "gy"].includes(h.at(state, uid)?.zone)
+          });
+        }
+        const controlled = [...h.ids(s, p, "mon"), ...h.ids(s, p, "st"), ...gy, self.field].filter(uid => uid != null);
+        if (firstFree >= 0) {
+          for (const uid of deck.filter(uid => trueLightTargets.has(codeOf(s, uid)?.slice(-3)) &&
+              !controlled.some(other => h.card(s, uid).en === h.card(s, other).en))) {
+            add(source, "直接覆蓋 " + named(uid), {
+              mode,
+              once: "trueLightTurn",
+              choices: [uid],
+              score: isCode(s, uid, "025") ? 62 : 44,
+              resolve(state) {
+                if (!inZone(state, h, uid, p, "deck") || !moveSt(state, h, uid, p, "set")) return;
+                h.unit(state, uid).setTurn = state.turn;
+                h.shuffle(state, p);
+              }
+            });
+          }
+        }
+      }
+
+      const castleReady = set && !freshSet && quickWindow(s, p, true);
+      if (isCode(s, source, "037") && (castleReady || faced && quickWindow(s, p, true)) &&
+          !h.ids(s, p, "st").some(uid => uid !== source && faceUp(s, uid) && isCode(s, uid, "037"))) {
+        const mode = castleReady ? "activation" : "effect";
+        if (trapReady) add(source, "翻開", { score: 18 });
+        if (h.unit(s, source).castleTurn === s.turn) continue;
+        for (const cost of dragons(gy)) {
+          for (const uid of ownFace.filter(canTarget)) {
+            add(source, "除外 " + named(cost) + "，" + named(uid) + " 攻擊力 +700", {
+              mode,
+              targets: [uid],
+              choices: [cost, uid],
+              score: s.pending?.type === "attack" && s.pending.target === uid ? 80 : 33,
+              cost(state) {
+                h.move(state, cost, p, "banished");
+                h.unit(state, source).castleTurn = state.turn;
+                h.log(state, "除外 " + named(cost) + " 作為代價。");
+              },
+              resolve(state) {
+                if (fieldAt(state, h, uid)) h.unit(state, uid).tempAtk = (h.unit(state, uid).tempAtk ?? 0) + 700;
+              }
+            });
+          }
+        }
+      }
+
+      if (isCode(s, source, "038") && trapReady) {
+        for (const uid of gy.filter(uid => h.isMonster(s, uid) && summonable(uid))) {
+          add(source, "復活 " + named(uid) + "（攻擊）", {
+            targets: [uid],
+            score: isWhiteDragon(s, uid) ? 88 : 45 + (h.card(s, uid).atk ?? 0) / 95,
+            resolve(state) {
+              if (!inZone(state, h, uid, p, "gy") || !h.summon(state, uid, p, "atk")) return;
+              h.unit(state, source).attachedTo = uid;
+              h.unit(state, uid).hauntedBy = source;
+            }
+          });
+        }
+      }
+
+      if (isCode(s, source, "039") && trapReady && s.active !== p && !flagUsed(s, p, "ringTurn")) {
+        for (const uid of oppFace.filter(uid => canTarget(uid) && h.atk(s, uid) <= opponent.lp)) {
+          add(source, "破壞 " + named(uid) + "（雙方受傷害）", {
+            once: "ringTurn",
+            targets: [uid],
+            score: s.pending?.type === "attack" && s.pending.source === uid ? 87 : 48,
+            resolve(state) {
+              if (!fieldAt(state, h, uid)) return;
+              const lp = state.players[p].lp;
+              if (!h.destroy(state, uid, "effect", p)) return;
+              h.damage(state, p, h.card(state, uid).atk, p);
+              if (state.winner == null) h.damage(state, 1 - p, lp - state.players[p].lp, p);
+            }
+          });
+        }
+      }
+
+      if (isCode(s, source, "040") && set && !freshSet && s.pending?.responder === p &&
+          (s.pending.type === "summon" || s.pending.type === "effect" && s.pending.tags?.cardActivation) &&
+          ownFace.some(uid => h.isNormal(s, uid) && h.card(s, uid).lvl >= 7)) {
+        const originalLink = s.pending;
+        const target = originalLink.source;
+        add(source, "無效 " + named(target) + " 的" + (s.pending.type === "summon" ? "召喚" : "發動"), {
+          choices: [target],
+          score: 95,
+          resolve(state) { h.negateLink(state, originalLink); }
+        });
+      }
+    }
+
+    if (main && self.field != null) {
+      const source = self.field;
+      if (isCode(s, source, "026") && faceUp(s, source) && !h.unit(s, source).activating &&
+          h.unit(s, source).mausoleumTurn !== s.turn) {
+        const normals = [...hand, ...deck].filter(uid => h.isNormal(s, uid));
+        for (const target of ownFace.filter(canTarget)) {
+          for (const send of normals) {
+            add(source, "指定 " + named(target) + "，送墓 " + named(send), {
+              mode: "effect",
+              targets: [target],
+              choices: [target, send],
+              score: isCode(s, target, "005") && !isWhiteDragon(s, send) ? 95 : 51,
+              ash: deck.includes(send),
+              cost(state) { h.unit(state, source).mausoleumTurn = state.turn; },
+              resolve(state) {
+                const origin = h.at(state, send);
+                if (!origin || origin.player !== p || !["hand", "deck"].includes(origin.zone) || !h.send(state, send)) return;
+                if (origin.zone === "deck") h.shuffle(state, p);
+                if (!fieldAt(state, h, target)) return;
+                const stats = h.card(state, send).lvl * 100;
+                const unit = h.unit(state, target);
+                unit.tempAtk = (unit.tempAtk ?? 0) + stats;
+                unit.tempDef = (unit.tempDef ?? 0) + stats;
+                h.log(state, named(target) + " 的攻守各增加 " + stats + "。");
+              }
+            });
+          }
+        }
+      }
+      if (isCode(s, source, "030") && faceUp(s, source) && !h.unit(s, source).activating &&
+          h.unit(s, source).ravineTurn !== s.turn) {
+        const discard = hand.filter(uid => uid !== source);
+        const matches = [...dragons(deck).map(uid => [uid, false]), ...deck.filter(uid =>
+          h.card(s, uid).lvl <= 4 && h.card(s, uid).en.includes("Dragunity")).map(uid => [uid, true])];
+        for (const cost of discard) {
+          for (const [uid, search] of matches) {
+            add(source, "捨棄 " + named(cost) + "，" + (search ? "檢索 " : "送墓 ") + named(uid), {
+              mode: "effect",
+              choices: [cost, uid],
+              score: isCode(s, uid, "012") || isCode(s, uid, "001") ? 72 : 45,
+              ash: true,
+              cost(state) {
+                h.unit(state, source).ravineTurn = state.turn;
+                h.send(state, cost, "discard");
+              },
+              resolve(state) {
+                if (!inZone(state, h, uid, p, "deck")) return;
+                if (search) h.move(state, uid, p, "hand");
+                else h.send(state, uid);
+                h.shuffle(state, p);
+              }
+            });
+          }
+        }
+      }
+    }
+
+    if (main) {
+      const burst = deck.find(uid => isCode(s, uid, "023"));
+      const mausoleum = gy.find(uid => isCode(s, uid, "026"));
+      if (burst && mausoleum) {
+        add(mausoleum, "除外本卡，檢索毀滅的爆裂疾風彈", {
+          mode: "effect",
+          choices: [burst],
+          score: 70,
+          ash: true,
+          cost: state => h.move(state, mausoleum, p, "banished"),
+          resolve(state) {
+            if (!inZone(state, h, burst, p, "deck")) return;
+            h.move(state, burst, p, "hand");
+            h.shuffle(state, p);
+          }
+        });
+      }
+    }
+    return actions;
+  }
+
+  function event(s, event, h) {
+    const { type, uid, from, actor, position } = event;
+    if (type === "phase" && ["end", "draw"].includes(event.phase)) {
+      for (let player = 0; player <= 1; player += 1) {
+        for (const monster of h.ids(s, player, "mon")) {
+          const unit = h.unit(s, monster);
+          const back = unit.controllerReturn;
+          if (!back || back.turn > s.turn || event.phase === "draw" && back.turn === s.turn) continue;
+          delete unit.controllerReturn;
+          if (back.player === player) continue;
+          const monsters = s.players[back.player].mon;
+          const index = monsters[back.index] == null ? back.index : monsters.indexOf(null);
+          if (index >= 0) {
+            h.move(s, monster, back.player, "mon", index, unit.position);
+            h.log(s, "結束階段，" + h.name(s, monster) + " 回到原本的控制者。");
+          } else h.send(s, monster, "rule");
+        }
+      }
+    }
+    if (type === "destroy" && h.unit(s, uid)?.hauntedBy) {
+      const trap = h.unit(s, uid).hauntedBy;
+      delete h.unit(s, uid).hauntedBy;
+      if (h.at(s, trap)?.zone === "st") h.destroy(s, trap, "effect");
+    }
+    if (type === "send" && from?.zone === "mon" && !["battle", "destroy"].includes(event.reason)) {
+      const unit = h.unit(s, uid);
+      const trap = unit.hauntedBy;
+      if (trap) delete h.unit(s, trap).attachedTo;
+      delete unit.hauntedBy;
+    }
+    if (type === "move" && from?.zone === "mon" && (event.to.zone !== "mon" || h.unit(s, uid).position === "set")) {
+      const unit = h.unit(s, uid);
+      const equip = unit.beaconEquip;
+      const trap = unit.hauntedBy;
+      delete unit.beaconEquip;
+      if (equip && h.at(s, equip)?.zone === "st") h.send(s, equip, "rule");
+      // A face-down monster loses its association with Call of the Haunted.
+      if (trap && (event.to.zone !== "gy" || h.unit(s, uid).position === "set")) {
+        delete unit.hauntedBy;
+        delete h.unit(s, trap).attachedTo;
+      }
+    }
+    if (type === "move" && from?.zone === "st" && event.to.zone !== "st" &&
+        (isCode(s, uid, "027") || isCode(s, uid, "038"))) {
+      const source = h.unit(s, uid);
+      const target = source.attachedTo;
+      delete source.attachedTo;
+      if (target && h.at(s, target)?.zone === "mon") {
+        const monster = h.unit(s, target);
+        if (isCode(s, uid, "027") && monster.beaconEquip === uid) {
+          delete monster.beaconEquip;
+          delete monster.negatedUntil;
+          h.move(s, target, monster.owner, "banished");
+        }
+        if (isCode(s, uid, "038") && monster.hauntedBy === uid) {
+          delete monster.hauntedBy;
+          h.destroy(s, target, "effect", from.player);
+        }
+      }
+    }
+    if (type === "send" && from?.zone === "st" && position !== "set" && !h.unit(s, uid).negatedActivation) {
+      if (isCode(s, uid, "036")) {
+        h.queue(s, actor, [{
+          kind: "effect",
+          actor,
+          source: uid,
+          targets: [],
+          label: "真正之光送墓｜破壞己方全部怪獸",
+          score: 100,
+          apply(state) {
+            h.startEffect(state, {
+              actor, source: uid, targets: [], origin: "gy", label: "真正之光離場效果",
+              resolve(next) {
+                for (const target of h.ids(next, actor, "mon")) h.destroy(next, target, "effect", actor);
+              }
+            });
+          }
+        }], { optional: false, label: "真正之光離場的必發效果" });
+      }
+      if (isCode(s, uid, "037")) {
+        const choices = h.ids(s, actor, "banished").filter(target => h.isDragon(s, target) && h.canSummon(s, target, actor))
+          .flatMap(target => positions.map(([position, display]) => ({
+            kind: "effect",
+            actor,
+            source: uid,
+            targets: [target],
+            label: "龍魂之城｜復活 " + h.name(s, target) + "（" + display + "）",
+            score: 80,
+            apply(state) {
+              h.startEffect(state, {
+                actor, source: uid, targets: [target], origin: "gy", label: "龍魂之城離場效果",
+                resolve(next) {
+                  if (inZone(next, h, target, actor, "banished")) h.summon(next, target, actor, position);
+                }
+              });
+            }
+          })));
+        if (choices.length) h.queue(s, actor, choices, { optional: true, label: "龍魂之城離場效果" });
+      }
+      return;
+    }
+  }
+
+  function preventsTarget(s, uid, actor, h) {
+    const location = h.at(s, uid);
+    if (location?.zone !== "mon" || actor === location.player || !faceUp(s, uid) || !isWhiteDragon(s, uid)) return false;
+    return h.ids(s, location.player, "st").some(source => faceUp(s, source) && !h.unit(s, source).activating && isCode(s, source, "036"));
+  }
+
+  function attackLimit(s, p, uid, h) {
+    const beacon = h.ids(s, p, "st").find(source => faceUp(s, source) && !h.unit(s, source).activating && isCode(s, source, "027"));
+    if (!beacon) return null;
+    const holder = h.unit(s, beacon).attachedTo;
+    if (h.at(s, holder)?.zone !== "mon") return null;
+    return holder === uid ? Math.max(1, h.ids(s, p, "gy").filter(target => h.isBlueEyes(s, target)).length) : 0;
+  }
+
+  window.SDRB_DUEL_BACKROW = { collect, event, preventsTarget, attackLimit };
+})();
+
+  </script>
+  <script>
+// HERO opponent for the free-duel table. Card identities and effects use the DI01-AE catalog.
+(() => {
+  "use strict";
+  const code = (n) => `DI01-AE${String(n).padStart(3, "0")}`;
+  const counts = { 1: 2, 2: 3, 3: 3, 4: 2, 6: 3, 7: 2, 9: 2, 12: 3, 13: 1, 14: 2,
+    15: 2, 16: 3, 17: 2, 18: 3, 19: 2, 20: 2, 22: 1, 26: 2 };
+  window.SDRB_DUEL_CPU_DECK = Object.entries(counts).flatMap(([n, quantity]) => Array(quantity).fill(code(n)));
+  window.SDRB_DUEL_CPU_EXTRA = [27, 29, 30, 31, 32, 33].map(code);
+  const is = (h, s, uid, n) => h.card(s, uid)?.code === code(n);
+  const name = (s, uid, h) => h.unit(s, uid)?.position === "set" ? "覆蓋卡" : h.name(s, uid);
+  const hero = (h, s, uid) => h.isMonster(s, uid) && h.card(s, uid).en.includes("HERO");
+  const elemental = (h, s, uid) => hero(h, s, uid) && h.card(s, uid).en.startsWith("Elemental HERO");
+  const destiny = (h, s, uid) => hero(h, s, uid) && h.card(s, uid).en.startsWith("Destiny HERO");
+  const open = (h, s, uid) => h.unit(s, uid)?.position !== "set";
+  const ownMonsters = (h, s, p) => h.ids(s, p, "mon").filter((uid) => open(h, s, uid));
+  const allField = (h, s, p) => ["mon", "st", "field"].flatMap((zone) => h.ids(s, p, zone));
+  const on = (h, s, uid, zone, p) => h.at(s, uid)?.zone === zone && (p == null || h.at(s, uid).player === p);
+  const used = (s, p, key) => s.players[p].flags[key] === s.turn;
+  const mark = (s, p, key) => { s.players[p].flags[key] = s.turn; };
+  const action = (p, kind, source, targets, label, score, apply) => ({ actor: p, kind, source, targets, label, score, apply });
+  const pairs = (uids) => uids.flatMap((uid, index) => uids.slice(index + 1).map((other) => [uid, other]));
+
+  function search(h, s, p, target) {
+    if (!on(h, s, target, "deck", p)) return;
+    h.move(s, target, p, "hand");
+    h.log(s, `電腦將「${h.name(s, target)}」加入手牌。`);
+    h.shuffle(s, p);
+  }
+
+  function spell(h, s, p, source, targets, resolve, settings = {}) {
+    if (on(h, s, source, "hand", p) && !h.move(s, source, p, "st", undefined, "face")) return;
+    h.unit(s, source).position = "face";
+    settings.cost?.(s);
+    h.startEffect(s, {
+      actor: p, source, targets, label: h.name(s, source), origin: "st", tags: { cardActivation: true, ...settings.tags },
+      resolve: (state) => {
+        resolve(state);
+        if (on(h, state, source, "st", p)) h.send(state, source, "resolve");
+      },
+      cancel: (state) => { if (on(h, state, source, "st", p)) h.send(state, source, "negate"); }
+    });
+  }
+
+  function fusionPairs(h, s, p, n) {
+    const ownField = h.ids(s, p, "mon");
+    const pool = n === 17 ? [...ownField, ...h.ids(s, p, "gy")]
+      : n === 20 ? [...h.ids(s, p, "hand"), ...h.ids(s, p, "deck")]
+        : [...ownField, ...h.ids(s, p, "hand")];
+    const available = h.ids(s, p, "extra").filter((id) => n === 20 ? is(h, s, id, 31) : [27, 29, 30, 31].some((value) => is(h, s, id, value)) && (n !== 17 || elemental(h, s, id)));
+    return available.flatMap((result) => pairs(pool.filter((uid) => hero(h, s, uid))).filter(([a, b]) => {
+      if (!s.players[p].mon.includes(null) && ![a, b].some((uid) => ownField.includes(uid))) return false;
+      if (is(h, s, result, 27)) return h.card(s, a).attribute !== h.card(s, b).attribute;
+      if (is(h, s, result, 30)) return elemental(h, s, a) && elemental(h, s, b) && h.card(s, a).attribute !== h.card(s, b).attribute;
+      if (is(h, s, result, 29)) return (is(h, s, a, 1) && is(h, s, b, 30)) || (is(h, s, b, 1) && is(h, s, a, 30));
+      return (h.card(s, a).lvl >= 6 && destiny(h, s, b)) || (h.card(s, b).lvl >= 6 && destiny(h, s, a));
+    }).map((materials) => [result, materials]));
+  }
+
+  function collect(s, p, h) {
+    if (p !== 1) return [];
+    const player = s.players[p];
+    const result = [];
+    const main = !s.pending && s.active === p && h.main(s);
+    const set = h.ids(s, p, "st").filter((uid) => !open(h, s, uid) && h.unit(s, uid).setTurn < s.turn);
+    const own = ownMonsters(h, s, p);
+    const foe = ownMonsters(h, s, 1 - p);
+    const seen = new Set();
+    const spellSources = (main ? [...player.hand, ...set] : [...set, ...player.hand.filter((uid) => is(h, s, uid, 26) && !allField(h, s, p).length)])
+      .filter((uid) => {
+        const c = h.card(s, uid);
+        if (!["spell", "trap"].includes(c?.type) || (on(h, s, uid, "hand", p) && !player.st.includes(null)) || seen.has(c.code)) return false;
+        seen.add(c.code);
+        return true;
+      });
+    for (const source of spellSources) {
+      const n = Number(h.card(s, source).code.slice(-3));
+      const use = (targets, label, score, resolve, settings) => result.push(action(p, "effect", source, targets, label, score,
+        (state) => spell(h, state, p, source, targets, resolve, settings)));
+      if (main && [15, 17, 20].includes(n) && (n !== 20 || !used(s, p, "heroFusionDestiny"))) {
+        for (const [fusion, materials] of fusionPairs(h, s, p, n)) {
+          if (player.flags.heroDarkOnly === s.turn && h.card(s, fusion).attribute !== "dark") continue;
+          use([fusion, ...materials], `以${materialNames(s, materials, h)}融合召喚「${h.name(s, fusion)}」`, n === 20 ? 31 : is(h, s, fusion, 27) ? 25 : 21,
+            (state) => {
+              const allowed = n === 17 ? ["mon", "gy"] : n === 20 ? ["hand", "deck"] : ["hand", "mon"];
+              if (!on(h, state, fusion, "extra", p) || materials.some((id) => {
+                const location = h.at(state, id);
+                return location?.player !== p || !allowed.includes(location.zone);
+              })) return;
+              for (const uid of materials) {
+                if (n === 17) h.move(state, uid, p, "banished");
+                else h.send(state, uid, "fusion");
+              }
+              if (h.summon(state, fusion, p, "atk", { proper: true, method: "fusion", materials }) && n === 20) {
+                h.unit(state, fusion).heroDestinyEnd = state.turn + 1;
+                mark(state, p, "heroDarkOnly");
+              }
+              if (n === 20) mark(state, p, "heroFusionDestiny");
+              if (n === 20) h.shuffle(state, p);
+            }, { tags: { ash: n === 20 } });
+        }
+      }
+      if (main && n === 16 && !own.length) {
+        for (const target of player.deck.filter((uid) => elemental(h, s, uid) && h.card(s, uid).lvl <= 4 && h.canSummon(s, uid, p))) {
+          use([target], `英雄駕到：特殊召喚「${h.name(s, target)}」`, is(h, s, target, 2) ? 15 : 10,
+            (state) => { h.summon(state, target, p); h.shuffle(state, p); }, {
+              tags: { ash: true }, cost: (state) => { state.players[p].lp = Math.ceil(state.players[p].lp / 2); }
+            });
+        }
+      }
+      if (main && [18, 22].includes(n)) {
+        for (const target of player.deck.filter((uid) => n === 18 ? elemental(h, s, uid) : h.card(s, uid).species === "Warrior" && h.card(s, uid).lvl <= 4)) {
+          use([target], `檢索「${h.name(s, target)}」`, is(h, s, target, 2) ? 14 : 9, (state) => search(h, state, p, target));
+        }
+      }
+      const response = !s.pending?.tags?.counter && (s.pending?.type === "attack" && s.pending.stage === "declare" || ["effect", "phase"].includes(s.pending?.type));
+      if (n === 19 && (main || response && on(h, s, source, "st", p))) {
+        for (const target of own.filter((uid) => hero(h, s, uid))) {
+          const attr = h.card(s, target).attribute;
+          const fusion = h.ids(s, p, "extra").find((uid) => is(h, s, uid, attr === "water" ? 32 : attr === "wind" ? 33 : 0));
+          if (!fusion || !h.canTarget(s, target, p) || player.flags.heroDarkOnly === s.turn) continue;
+          use([target, fusion], `假面變身：「${h.name(s, fusion)}」`, is(h, s, fusion, 32) && allField(h, s, 1 - p).length > foe.length ? 24 : 12,
+            (state) => {
+              if (!on(h, state, target, "mon", p)) return;
+              h.send(state, target, "effect");
+              h.summon(state, fusion, p, "atk", { proper: true });
+            });
+        }
+      }
+      if (n === 26 && (main || response) && (on(h, s, source, "st", p) || !allField(h, s, p).length)) {
+        for (const target of foe.filter((uid) => !h.negated(s, uid) && !h.isNormal(s, uid) && h.canTarget(s, uid, p))) {
+          const opposing = s.pending?.type === "effect" && s.pending.source === target ? s.pending : null;
+          use([target], `無限泡影：無效「${h.name(s, target)}」的效果`, opposing ? 37 : 8,
+            (state) => {
+              if (!on(h, state, target, "mon", 1 - p)) return;
+              h.unit(state, target).negatedUntil = state.turn;
+              if (opposing) h.negateEffect(state, opposing);
+            });
+        }
+      }
+    }
+
+    if (main) {
+      for (const source of own.filter((uid) => is(h, s, uid, 12) && !h.negated(s, uid))) {
+        const fusion = player.deck.find((uid) => is(h, s, uid, 15));
+        if (fusion && h.unit(s, source).vyonSearchTurn !== s.turn) {
+          for (const banished of player.gy.filter((uid) => hero(h, s, uid))) {
+            result.push(action(p, "effect", source, [banished, fusion], `仿生人除外「${h.name(s, banished)}」，取得「${h.name(s, fusion)}」`, 17, (state) => {
+              h.unit(state, source).vyonSearchTurn = state.turn;
+              h.move(state, banished, p, "banished");
+              search(h, state, p, fusion);
+            }));
+          }
+        }
+      }
+      for (const source of player.gy.filter((uid) => is(h, s, uid, 7))) {
+        const target = player.deck.find((uid) => is(h, s, uid, 7));
+        if (!target || !h.canSummon(s, target, p)) continue;
+        result.push(action(p, "effect", source, [target], "除外墓地魔性人，特召牌組同名卡", 11, (state) => {
+          h.move(state, source, p, "banished");
+          h.summon(state, target, p, "def");
+          h.shuffle(state, p);
+        }));
+      }
+    }
+    const link = s.pending;
+    const damage = link?.type === "attack" && link.stage === "damage";
+    if (damage && link.target) {
+      const target = link.actor === p ? link.source : link.target;
+      const enemy = link.actor === p ? link.target : link.source;
+      const source = player.hand.find((uid) => is(h, s, uid, 4));
+      if (source && hero(h, s, target) && h.unit(s, target).position === "atk" && !used(s, p, "heroHonestNeos") && h.canTarget(s, target, p)) {
+        const power = h.unit(s, target).position === "atk" ? h.atk(s, target) : h.def(s, target);
+        const against = h.unit(s, enemy).position === "atk" ? h.atk(s, enemy) : h.def(s, enemy);
+        if (power <= against && power + 2500 > against) result.push(action(p, "effect", source, [target], "誠實新生人：HERO 增加 2500 攻擊力", 38, (state) => {
+          h.send(state, source, "cost");
+          mark(state, p, "heroHonestNeos");
+          h.startEffect(state, { actor: p, source, targets: [target], label: h.name(state, source), origin: "hand",
+            resolve: (next) => { if (on(h, next, target, "mon", p)) h.unit(next, target).tempAtk += 2500; } });
+        }));
+      }
+    }
+    if (link?.type === "effect" && !link.tags?.counter && link.actor !== p && !used(s, p, "heroAsh") && link.tags?.ash) {
+      const source = player.hand.find((uid) => is(h, s, uid, 14));
+      if (source) result.push(action(p, "effect", source, [], "灰流麗：無效牌組相關效果", 41, (state) => {
+        const opposing = state.pending;
+        h.send(state, source, "cost");
+        mark(state, p, "heroAsh");
+        h.startEffect(state, { actor: p, source, label: h.name(state, source), origin: "hand", resolve: (next) => h.negateEffect(next, opposing) });
+      }));
+    }
+    if (link?.type === "phase" && s.active !== p && ["main1", "battle"].includes(link.nextPhase) && !used(s, p, "heroMaxx")) {
+      const source = player.hand.find((uid) => is(h, s, uid, 13));
+      if (source) result.push(action(p, "effect", source, [], "增殖的 G：準備回應特殊召喚", 7, (state) => {
+        h.send(state, source, "cost");
+        mark(state, p, "heroMaxx");
+        h.log(state, "電腦發動增殖的 G。你每次特召後，電腦會抽牌。");
+      }));
+    }
+    return result;
+  }
+
+  const materialNames = (s, ids, h) => ids.map((uid) => `「${h.name(s, uid)}」`).join("＋");
+
+  function event(s, e, h) {
+    const { actor: p, uid } = e;
+    if (e.type === "summon" && ["synchro", "fusion", "special"].includes(e.method) && p === 0 && used(s, 1, "heroMaxx")) h.draw(s, 1);
+    if (e.type === "phase") {
+      if (e.phase === "end") for (const id of h.ids(s, 1, "mon")) {
+        if (h.unit(s, id).heroDestinyEnd === s.turn) h.destroy(s, id, "effect", 1);
+      }
+      if (e.phase === "standby" && s.players[1].flags.heroDpeRevive === s.turn) {
+        h.queue(s, 1, (state) => h.ids(state, 1, "gy").filter((id) => destiny(h, state, id) && h.canSummon(state, id, 1))
+          .map((id) => action(1, "effect", id, [id], `毀滅鳳凰人效果：復活「${h.name(state, id)}」`, is(h, state, id, 31) ? 28 : 11,
+            (next) => h.summon(next, id, 1))));
+      }
+      return;
+    }
+    if (e.type === "destroy" && e.owner === 1 && is(h, s, uid, 31) && !used(s, 1, "heroDpeTrigger")) {
+      mark(s, 1, "heroDpeTrigger");
+      s.players[1].flags.heroDpeRevive = s.turn + 1;
+      return;
+    }
+    if (e.type === "send" && e.owner === 1 && is(h, s, uid, 3) && !used(s, 1, "heroShadow")) {
+      h.queue(s, 1, (state) => !used(state, 1, "heroShadow") ? h.ids(state, 1, "deck")
+        .filter((id) => hero(h, state, id) && !is(h, state, id, 3))
+        .map((target) => action(1, "effect", uid, [target], `影霧女郎檢索「${h.name(state, target)}」`, is(h, state, target, 2) ? 21 : 13,
+          (next) => { mark(next, 1, "heroShadow"); search(h, next, 1, target); })) : []);
+    }
+    if (e.type !== "summon" || p !== 1 || !e.faceUp || h.negated(s, uid)) return;
+    const queueSearch = (filter, title, flag) => {
+      if (flag && used(s, p, flag)) return;
+      h.queue(s, p, (state) => h.ids(state, p, "deck").filter((id) => filter(state, id)).map((target) =>
+        action(p, "effect", uid, [target], `${title}檢索「${h.name(state, target)}」`, is(h, state, target, 2) ? 23 : 13,
+          (next) => { if (flag) mark(next, p, flag); search(h, next, p, target); })));
+    };
+    if (is(h, s, uid, 2) && e.method !== "flip") queueSearch((state, id) => hero(h, state, id), "天空俠");
+    if (is(h, s, uid, 3) && e.method === "special") queueSearch((state, id) => is(h, state, id, 19), "影霧女郎", "heroShadow");
+    if (is(h, s, uid, 27)) queueSearch((state, id) => is(h, state, id, 17), "日昇俠", "heroSunrise");
+    if (is(h, s, uid, 6) && e.method === "normal" && !used(s, p, "heroLiquid")) {
+      h.queue(s, p, (state) => h.ids(state, p, "gy").filter((id) => elemental(h, state, id) && !is(h, state, id, 6) && h.card(state, id).lvl <= 4 && h.canSummon(state, id, p))
+        .map((target) => action(p, "effect", uid, [target], `液態人復活「${h.name(state, target)}」`, 20, (next) => {
+          mark(next, p, "heroLiquid"); h.summon(next, target, p, "def");
+        })));
+    }
+    if (is(h, s, uid, 12) && e.method !== "flip" && !used(s, p, "heroVyon")) {
+      h.queue(s, p, (state) => h.ids(state, p, "deck").filter((id) => hero(h, state, id))
+        .map((target) => action(p, "effect", uid, [target], `仿生人送墓「${h.name(state, target)}」`, is(h, state, target, 3) ? 23 : is(h, state, target, 7) ? 21 : 10, (next) => {
+          mark(next, p, "heroVyon"); h.send(next, target, "effect"); h.shuffle(next, p);
+        })));
+    }
+    if (is(h, s, uid, 29)) {
+      const types = new Set([0, 1].flatMap((player) => ownMonsters(h, s, player).map((id) => h.card(s, id).attribute))).size;
+      const targets = allField(h, s, 0).sort((a, b) => h.atk(s, b) - h.atk(s, a)).slice(0, types);
+      for (const target of targets) h.destroy(s, target, "effect", p);
+    }
+    if (is(h, s, uid, 32)) {
+      const destroyed = [...h.ids(s, 0, "st"), ...h.ids(s, 0, "field")].filter((id) => h.destroy(s, id, "effect", p));
+      if (destroyed.length) for (const target of ownMonsters(h, s, 0)) h.unit(s, target).tempAtk -= 300;
+    }
+    if (is(h, s, uid, 33)) {
+      const target = ownMonsters(h, s, 0).filter((id) => h.canTarget(s, id, p)).sort((a, b) => h.atk(s, b) - h.atk(s, a))[0];
+      if (target) h.unit(s, target).tempAtk -= Math.ceil(h.atk(s, target) / 2);
+    }
+  }
+
+  function fieldAtk(s, uid, h) {
+    const p = h.unit(s, uid).controller;
+    if (!on(h, s, uid, "mon", p) || !open(h, s, uid)) return 0;
+    const sources = ownMonsters(h, s, p).filter((id) => !h.negated(s, id));
+    const foe = ownMonsters(h, s, 1 - p).filter((id) => !h.negated(s, id));
+    const attributes = new Set(ownMonsters(h, s, p).map((id) => h.card(s, id).attribute)).size;
+    return sources.filter((id) => is(h, s, id, 27)).length * attributes * 200
+      - foe.filter((id) => is(h, s, id, 31)).length * h.ids(s, 1 - p, "gy").filter((id) => hero(h, s, id)).length * 200
+      + (is(h, s, uid, 29) && !h.negated(s, uid) ? h.ids(s, p, "gy").filter((id) => h.isMonster(s, id)).length * 300 : 0);
+  }
+
+  window.SDRB_DUEL_HERO = { collect, event, fieldAtk,
+    protectDestruction: (s, uid, reason, actor, h) => reason !== "battle" && on(h, s, uid, "mon") && is(h, s, uid, 29) && !h.negated(s, uid),
+    preventsSummon: (s, uid, p, h) => s.players[p].flags.heroDarkOnly === s.turn && !(hero(h, s, uid) && h.card(s, uid).attribute === "dark")
+  };
+})();
+
+  </script>
+  <script>
+// Scores available decisions using only the acting player's hand and publicly visible field.
+(() => {
+  "use strict";
+  const engine = () => window.SDRB_DUEL;
+  const c = (s, uid) => engine().card(s, uid);
+  const serial = (s, uid) => c(s, uid)?.code?.slice(-3);
+  const has = (s, uids, n) => uids.some((id) => serial(s, id) === n);
+  const system = (action) => ["phase", "pass"].includes(action.kind);
+  const units = (s, p) => s.players[p].mon.filter(Boolean);
+  const visible = (s, uid) => s.units[uid]?.position !== "set";
+  const position = (s, uid) => s.units[uid]?.position;
+  const power = (s, uid) => engine().helpers.atk(s, uid);
+  const guard = (s, uid) => engine().helpers.def(s, uid);
+  const blue = (s, uid) => serial(s, uid) === "001";
+  const unitName = (s, uid) => c(s, uid)?.zh ?? "卡片";
+  const nextPhase = (action) => action.data?.phase;
+  const stoneReady = (s) => has(s, s.players[0].deck, "001") && s.players[0].gy.some((uid) =>
+    serial(s, uid) === "012" && s.units[uid].ancientsSentTurn === s.turn);
+  const oneStarSynchroSetup = (s, action) => action.kind === "normal" && c(s, action.source)?.tuner && c(s, action.source).lvl === 1 &&
+    units(s, 0).some((uid) => blue(s, uid) && visible(s, uid)) && s.players[0].extra.some((uid) => ["041", "042"].includes(serial(s, uid)));
+  const cutsOffStone = (s, action) => stoneReady(s) && /檢索|加入手牌/.test(action.label) &&
+    action.targets?.some((uid) => blue(s, uid));
+  const limitations = {
+    "SDRB-AE027": "原盒的青眼怪獸種類不足以達成這張卡需要的三隻墓地怪獸。",
+    "DI01-AE002": "電腦主要使用檢索效果。",
+    "DI01-AE006": "電腦使用通常召喚的復活效果。",
+    "DI01-AE027": "電腦使用檢索和全場加攻。",
+    "DI01-AE031": "電腦使用降攻、復活。",
+    "DI01-AE033": "電腦使用登場的減半效果。"
+  };
+
+  function actionGroup(action) {
+    const groups = { normal: "召喚", set: "覆蓋", position: "表示形式", synchro: "同步召喚", attack: "戰鬥", phase: "階段", pass: "回應" };
+    return groups[action.kind] ?? "卡片效果";
+  }
+
+  function attackValue(s, action) {
+    const atk = power(s, action.source);
+    if (action.data?.defenderChooses) return Math.min(...units(s, 1 - action.actor).map((target) =>
+      attackValue(s, { ...action, targets: [target], data: null })));
+    const target = action.targets?.[0];
+    if (!target) return atk >= s.players[1 - action.actor].lp ? 95 : 12 + atk / 280;
+    if (!visible(s, target)) return atk >= 1800 ? 8 + atk / 400 : atk >= 1400 ? 3 : -8;
+    const defender = position(s, target) === "def";
+    const enemy = defender ? guard(s, target) : power(s, target);
+    if (atk > enemy) return 14 + enemy / 430 + (defender ? 0 : (atk - enemy) / 300);
+    if (defender) return -6 - (enemy - atk) / 180;
+    if (atk === enemy) return atk >= 2400 ? 8 : 1;
+    return -18 - (enemy - atk) / 200;
+  }
+
+  function computer(s, actions) {
+    const p = 1;
+    function score(action) {
+      const spell = c(s, action.source);
+      if (action.kind === "attack") {
+        let value = attackValue(s, action);
+        const defender = action.targets?.[0];
+        if (defender && visible(s, defender) && spell?.en.includes("HERO") && has(s, s.players[p].hand, "004") && s.players[p].flags.heroHonestNeos !== s.turn &&
+            power(s, action.source) + 2500 > (position(s, defender) === "def" ? guard(s, defender) : power(s, defender))) value = Math.max(value, 16);
+        return value;
+      }
+      if (action.kind === "phase") {
+        if (nextPhase(action) === "battle") return units(s, p).some((uid) => visible(s, uid) && position(s, uid) === "atk" && power(s, uid) >= 1000) ? 6 : -5;
+        return nextPhase(action) === "main2" ? 4 : 0;
+      }
+      if (action.kind === "pass") return 0;
+      if (action.kind === "discard") return ["007", "003"].includes(serial(s, action.source)) ? 18 : (spell?.lvl ?? 0) >= 7 ? 9 : 2;
+      if (action.kind === "set") {
+        if (spell?.type !== "monster") return ["trap"].includes(spell?.type) ? 8 : spell?.subtype === "quick-play" ? 3 : -9;
+        return !units(s, p).length ? 1 + (spell.def ?? 0) / 530 : -8;
+      }
+      if (action.kind === "normal") {
+        const base = (spell?.atk ?? 0) / 255;
+        const bonus = { "002": 10, "006": 4, "012": 8 }[serial(s, action.source)] ?? 0;
+        const cost = action.targets?.length ?? 0;
+        return base + bonus - cost * 7 + (!units(s, p).length ? 3 : 0);
+      }
+      if (action.kind === "position") {
+        const src = action.source;
+        if (position(s, src) !== "atk" && power(s, src) >= 1500 && (action.data?.position ?? action.data?.to) !== "def") return 5;
+        return -5;
+      }
+      if (["026", "019"].includes(serial(s, action.source)) && s.pending?.type === "phase" && (action.score ?? 0) < 15) return -3;
+      if (serial(s, action.source) === "020" && !s.players[1].normalUsed && units(s, 1).length === 0) return 14;
+      return action.score ?? 10;
+    }
+    return [...actions].sort((a, b) => score(b) - score(a))[0];
+  }
+
+  function evaluate(s) {
+    if (s.winner === 0) return 200;
+    if (s.winner === 1) return -200;
+    const you = s.players[0];
+    const other = s.players[1];
+    const board = (p) => units(s, p).reduce((value, uid) => {
+      if (p === 1 && !visible(s, uid)) return value + 4;
+      const atk = power(s, uid);
+      const def = guard(s, uid);
+      return value + 2.7 + (position(s, uid) === "atk" ? atk : Math.max(atk * .73, def * .9)) / 340 +
+        (serial(s, uid) === "042" ? 2.4 : 0);
+    }, 0);
+    const backrow = (p) => s.players[p].st.filter(Boolean).reduce((value, uid) => value +
+      (p === 0 && c(s, uid).type === "trap" ? 2.15 : 1.15), 0) + (s.players[p].field ? 1.8 : 0);
+    const recovery = you.gy.some((uid) => blue(s, uid)) && (has(s, you.hand, "022") || has(s, you.hand, "036") || has(s, you.st, "036") || has(s, you.mon, "014")) ? 3 : 0;
+    const stone = stoneReady(s) ? 6.5 : 0;
+    return board(0) - board(1) + backrow(0) - backrow(1) * .7 + (you.hand.length - other.hand.length * .65) * 1.4 +
+      (you.lp - other.lp) / 750 + recovery + stone + (you.normalUsed ? 0 : 1.05);
+  }
+
+  function preference(s, action) {
+    if (system(action)) return action.kind === "pass" ? -2 : -6;
+    if (cutsOffStone(s, action)) return -20;
+    if (action.kind === "attack") return attackValue(s, action) / 4;
+    const number = serial(s, action.source);
+    const targets = (action.targets ?? []).map((id) => serial(s, id));
+    let value = action.kind === "normal" || action.kind === "position" ? 0 : Math.min(5, (action.score ?? 30) / 11);
+    if (action.kind === "set") return c(s, action.source)?.type === "trap" ? 3.5 : c(s, action.source)?.type === "monster" ? 1 : -4.5;
+    if (action.kind === "normal" && number === "007") value += 3;
+    if (action.kind === "synchro") value += 3;
+    if (number === "021" || number === "030" || number === "026") {
+      if (targets.includes("012") && has(s, s.players[0].deck, "001") && !targets.includes("001")) value += 6.5;
+      if (targets.includes("001") && has(s, s.players[0].hand, "022")) {
+        const tunerAvailable = !s.players[0].normalUsed && s.players[0].hand.some((uid) => c(s, uid)?.tuner && c(s, uid).lvl === 1);
+        value += tunerAvailable ? 15 : 9;
+      } else if (targets.includes("001") && has(s, s.players[0].st, "036")) value += 5;
+    }
+    if (oneStarSynchroSetup(s, action)) value += 14;
+    if (["032", "033"].includes(number)) value += 3;
+    if (targets.includes("001") && /復活|特召|特殊召喚/.test(action.label)) value += 3.5;
+    if (number === "012" && action.targets?.some((id) => blue(s, id))) value += 2;
+    return value;
+  }
+
+  function knownLine(s, action) {
+    const e = engine();
+    const next = e.snapshot(s);
+    e.perform(next, action);
+    for (let i = 0; i < 8 && next.pending && next.winner == null; i += 1) {
+      const decisions = e.actions(next);
+      const options = decisions.filter((decision) => decision.kind !== "pass");
+      if (next.pending.type === "choice" && next.pending.responder === 0 && options.length) break;
+      const skip = decisions.find((decision) => decision.kind === "pass");
+      if (!skip) break;
+      e.perform(next, skip);
+    }
+    return next;
+  }
+
+  function discover(s, actions) {
+    const baseline = evaluate(s);
+    const candidates = new Map();
+    for (const action of [...actions].sort((a, b) => preference(s, b) - preference(s, a))) {
+      const key = `${action.source ?? "phase"}/${action.kind}`;
+      const list = candidates.get(key) ?? [];
+      if (list.length < 3) list.push(action);
+      candidates.set(key, list);
+    }
+    return [...candidates.values()].flat().slice(0, 30).map((action) => {
+      let score = preference(s, action);
+      let follow = null;
+      if (!system(action) && action.kind !== "attack" && !["032", "033"].includes(serial(s, action.source))) {
+        const next = knownLine(s, action);
+        score += evaluate(next) - baseline;
+        if (next.active === 0 && next.winner == null && next.phase === s.phase) {
+          const choices = engine().actions(next).filter((decision) => decision.actor === 0 && !system(decision) && decision.key !== action.key &&
+            !cutsOffStone(next, decision) && !["032", "033"].includes(serial(next, decision.source)));
+          const ranked = [...choices].sort((a, b) => preference(next, b) - preference(next, a));
+          let best = 0;
+          for (const second of ranked.slice(0, 5)) {
+            const expected = knownLine(next, second);
+            const gain = evaluate(expected) - evaluate(next) + preference(next, second) * .4;
+            if (gain <= best) continue;
+            best = gain;
+            follow = second.label;
+          }
+          score += best * .55;
+        }
+      }
+      return { action, score, follow };
+    }).sort((a, b) => b.score - a.score);
+  }
+
+  function explain(s, action) {
+    const identity = serial(s, action.source);
+    const targetIds = action.targets ?? [];
+    if (action.kind === "target") return "獨裁者讓你決定對手要攻擊哪隻怪獸。可以挑攻守較高的怪獸，或利用被攻擊時會發動的效果。";
+    if (action.kind === "discard") return "結束回合前要把手牌調整到 6 張。可優先考慮在墓地仍有用途的卡。";
+    if (action.kind === "attack") return "先比較場上的攻守，再決定這次戰鬥值不值得。對手覆蓋的怪獸尚未公開。";
+    if (action.kind === "synchro") return "目前場上的等級與素材符合條件。同步可以建立干擾，也要衡量保留白龍的攻擊力是否更有利。";
+    if (action.kind === "set") {
+      const card = c(s, action.source);
+      if (card?.type === "trap") return "先覆蓋陷阱，留到下個回合的合法時機回應。";
+      if (card?.type === "spell") return "速攻魔法覆蓋後，要等到下一個回合才能發動。";
+      return "用守備撐過這回合，讓下一張抽牌有接續的機會。";
+    }
+    if (oneStarSynchroSetup(s, action)) return "把 1 星協調表側召喚到場上，和 8 星青眼白龍合計正好 9 星，可以準備同步召喚。";
+    if (action.kind === "normal") return identity === "007" ? "先找一張 1 星光屬性協調。留意這會用掉本回合原本的通常召喚。" : "把怪獸放上場建立攻守或準備同步素材。通常召喚一回合通常只有一次。";
+    if (["021", "026", "030"].includes(identity) && targetIds.some((uid) => serial(s, uid) === "012") && !targetIds.some((uid) => blue(s, uid))) {
+      return "讓太古的白石進墓，並把唯一一張青眼白龍留在牌組。結束階段若太古的白石仍在墓地，就有特召機會。";
+    }
+    if (["032", "033"].includes(identity)) return "用符合條件的手牌換兩張新牌。抽牌結果未知，先確認捨棄的卡在墓地還能否再利用。";
+    if (identity === "014") return "獨裁者的特召和復活能建立盤面，並保留本回合通常召喚給協調或其他怪獸。";
+    if (targetIds.some((uid) => blue(s, uid)) && /從墓地|復活|特殊召喚|特召/.test(action.label)) return "利用目前所在的區域讓白龍上場，避免為了通常召喚它一次解放兩隻怪獸。";
+    return action.advice || `${unitName(s, action.source)}現在符合發動或使用條件。先看目標、代價，以及做完這一步後還剩哪些資源。`;
+  }
+
+  function recommend(s, available) {
+    const routes = [];
+    if (s.winner != null) return { title: s.winner === 0 ? "你贏了" : s.winner === 1 ? "電腦獲勝" : "平手", body: "可以回到上一次自己的決定，或用同樣起手和初始牌序重練。", routes };
+    const actions = available.filter((action) => action.actor === 0);
+    if (!actions.length) return { title: "正在等待電腦", body: "出現可回應的召喚、效果或戰鬥時，會在你的操作列停下。", routes };
+    const pending = s.pending;
+    const you = s.players[0];
+    const context = ["mon", "gy", "hand", "deck", "banished"].find((zone) => has(s, you[zone], "001"));
+    const where = { mon: "怪獸區", gy: "墓地", hand: "手牌", deck: "牌組", banished: "除外區" }[context];
+    const boardActions = actions.filter((action) => !system(action) && !cutsOffStone(s, action) &&
+      !(action.kind === "set" && c(s, action.source)?.type === "spell" && c(s, action.source)?.subtype !== "quick-play"));
+    const goEnd = actions.find((action) => action.kind === "phase" && nextPhase(action) === "end");
+    if (goEnd && stoneReady(s)) routes.push({ action: goEnd, reason: "本回合送墓的太古的白石仍在墓地，白龍也還在牌組。結束階段再選擇要不要讓白龍上場。" });
+    if (!boardActions.length) {
+      if (routes.length) return { title: "留白龍給太古的白石", body: "現在已經有結束階段的特召機會，可以保留其餘手牌。", routes };
+      const turn = s.active === 0 && ["main1", "main2", "battle"].includes(s.phase);
+      return { title: turn ? "保留手牌，準備下一個時機" : "可以繼續階段", body: turn ?
+        `暫時沒有能推進場面的操作。${where ? `白龍目前在${where}。` : ""}可以先結束回合或讓戰鬥繼續，再用下一抽、覆蓋的陷阱或墓地資源找機會。` :
+        "在這個時機可以推進階段。有能回應的卡時，操作列會列出選項。", routes };
+    }
+    const plan = discover(s, boardActions);
+    const used = new Set();
+    for (const entry of plan) {
+      if (used.has(entry.action.source) || (entry.action.kind === "attack" && entry.score < 0) || (entry.score < -1 && routes.length)) continue;
+      used.add(entry.action.source);
+      routes.push({ action: entry.action, follow: entry.follow, reason: explain(s, entry.action) });
+      if (routes.length >= 3) break;
+    }
+    const drawHint = where ? `唯一的青眼白龍目前在${where}。` : "";
+    const hold = s.phase === "battle" && plan[0]?.score < 0 ? "這一輪沒有明顯有利的攻擊，可以先進入主要階段二。" : "提示依現在的手牌與場面計算。若對手回應，請依新場面重看。";
+    return { title: pending ? "這個時機能怎麼回應？" : "用現在的牌繼續打", body: `${drawHint}${hold}`, routes };
+  }
+
+  function battleSteps(s, actions) {
+    const options = [];
+    const noDamage = s.players[0].flags.noOpponentDamageTurn === s.turn;
+    for (const action of actions.filter((entry) => entry.kind === "attack" && !entry.data?.defenderChooses)) {
+      const attacker = unitName(s, action.source);
+      const atk = power(s, action.source);
+      const target = action.targets?.[0];
+      if (target && !visible(s, target)) {
+        if (atk >= 1800) options.push({ action, score: 3 + atk / 1000, title: "用高攻擊力探開覆蓋怪獸",
+          reason: `${attacker}的攻擊力是 ${atk}。覆蓋怪獸的守備力尚未公開，先確認結果再決定下一次攻擊。` });
+        continue;
+      }
+      const defense = target && position(s, target) === "def";
+      const opposing = target ? (defense ? guard(s, target) : power(s, target)) : 0;
+      const pierces = engine().helpers.pierces(s, action.source);
+      const canDamage = !noDamage && (!defense || pierces);
+      const damage = canDamage ? Math.max(0, atk - opposing) : 0;
+      const lp = s.players[1].lp;
+      const gain = target ? power(s, target) : 0;
+      const boosted = atk + gain;
+      const boostedDamage = canDamage ? Math.max(0, boosted - opposing) : 0;
+      if (target && c(s, action.source)?.attribute === "light" && has(s, s.players[0].hand, "019") && gain > 0 && boosted > opposing &&
+          (atk <= opposing || (damage < lp && boostedDamage >= lp))) {
+        const lethal = boostedDamage >= lp;
+        options.push({ action, score: lethal ? 100 + boostedDamage / 1000 : 8 + boostedDamage / 800,
+          title: lethal ? "用歐尼斯特打出致勝傷害" : "用歐尼斯特打贏這場戰鬥",
+          reason: `先用${attacker}攻擊${unitName(s, target)}。${atk} 攻擊力加上對方的 ${gain}，可升到 ${boosted}${boostedDamage ? `，預計造成 ${boostedDamage} 傷害` : ""}。`,
+          follow: "進入傷害步驟後，從手牌發動歐尼斯特。不能在宣告攻擊時就先用。" });
+      }
+      if (atk <= opposing || (!target && !damage)) continue;
+      const lethal = damage >= lp;
+      const comparison = target ? `${attacker}的 ${atk} 攻擊力高於${unitName(s, target)}的 ${opposing} ${defense ? "守備力" : "攻擊力"}。` : `對方場上沒有怪獸，${attacker}可以直接攻擊。`;
+      options.push({ action, score: lethal ? 110 + damage / 1000 : 9 + damage / 800,
+        title: lethal ? "這次攻擊有機會結束決鬥" : target ? "先清掉對手的怪獸" : "直接攻擊壓低對手 LP",
+        reason: `${comparison}${damage ? `預計造成 ${damage} 傷害${lethal ? `，足以扣完電腦剩下的 ${lp} LP` : ""}。` : "這次進攻能清除阻擋攻擊的怪獸。"}` });
+    }
+    return options.sort((a, b) => b.score - a.score);
+  }
+
+  function phaseStep(s, action) {
+    const next = nextPhase(action);
+    if (next === "standby") return "先進入準備階段，處理這個階段能發動的效果。";
+    if (next === "main1") return "進入主要階段一，才能從手牌通常召喚、發動多數魔法或覆蓋陷阱。";
+    if (next === "main2") return "場上沒有穩妥的進攻，先停止攻擊。進入主要階段二後，可以補怪獸或覆蓋陷阱。";
+    if (next === "end" && stoneReady(s)) return "太古的白石本回合已送墓，白龍還在牌組。進入結束階段後就能嘗試特召。";
+    if (next === "end") return "這回合先把手牌和場上資源留下來，於對手回合等待合適的回應時機。";
+    if (next === "draw" && s.players[0].hand.length > 6) return "結束回合前先把手牌調整到 6 張。";
+    return "把回合交給電腦。若出現能用的反制或防守效果，教學會在那個時機停下。";
+  }
+
+  function walkthrough(s, available) {
+    if (s.winner != null) return s.winner === 0 ? { title: "你打敗了電腦", reason: "決鬥結束。" } :
+      { title: s.winner === 1 ? "這一局由電腦獲勝" : "這一局平手", reason: "可同局重練，試試改變展開順序、守備或反制時機。" };
+    const actions = available.filter((action) => action.actor === 0);
+    if (!actions.length) return { title: "等電腦行動", reason: "輪到你或出現可回應的效果時，會接著顯示下一步。" };
+    const step = (action, title, reason, follow) => ({ action, title, reason, follow });
+    const pass = actions.find((action) => action.kind === "pass");
+    const phase = (where) => actions.find((action) => action.kind === "phase" && nextPhase(action) === where);
+    const transition = actions.find((action) => action.kind === "phase");
+    const ranks = recommend(s, actions).routes;
+    const primary = ranks[0];
+    const onlyEndPhase = primary?.action.kind === "phase" && nextPhase(primary.action) === "end";
+    const link = s.pending;
+
+    if (link?.type === "attack" && link.stage === "damage" && pass) {
+      const honest = actions.find((action) => serial(s, action.source) === "019");
+      if (honest) {
+        const basic = knownLine(s, pass);
+        const boosted = knownLine(s, honest);
+        const damage = basic.players[1].lp - boosted.players[1].lp;
+        if (damage > 0 || evaluate(boosted) > evaluate(basic) + 1) {
+          return step(honest, boosted.winner === 0 ? "現在發動歐尼斯特，有機會獲勝" : "現在發動歐尼斯特扭轉戰鬥",
+            damage > 0 ? `如果沒有其他效果干擾，這次戰鬥會多對電腦造成 ${damage} 傷害。` : "增加光屬性怪獸的攻擊力，可以避免吃下原本的戰鬥損失。");
+        }
+        return step(pass, "保留歐尼斯特", "這次加攻對戰鬥沒有更好的結果，留到能改變勝負的時候再用。");
+      }
+    }
+    if (link?.type === "attack" && pass && primary) {
+      const afterPass = knownLine(s, pass);
+      if (afterPass.winner === 0 || (afterPass.winner == null && evaluate(knownLine(s, primary.action)) <= evaluate(afterPass))) {
+        return step(pass, "讓這次戰鬥繼續", "按目前場面，先保留手上的效果，等需要改變戰鬥結果時再用。");
+      }
+    }
+    if (!link && s.phase === "battle") {
+      const attack = battleSteps(s, actions)[0];
+      if (attack && (attack.score >= 100 || !primary || onlyEndPhase || primary.action.kind === "attack")) return attack;
+      if (phase("main2") && (!primary || primary.action.kind === "attack")) return step(phase("main2"), "保留怪獸，先停止攻擊", phaseStep(s, phase("main2")));
+    }
+    if (!link && phase("battle")) {
+      const battle = phase("battle");
+      const after = knownLine(s, battle);
+      const attack = after.phase === "battle" && !after.pending ? battleSteps(after, engine().actions(after))[0] : null;
+      if (attack && (attack.score >= 100 || !primary || onlyEndPhase)) {
+        return step(battle, attack.title, "現在有可用的進攻。先進入戰鬥階段，才能宣告攻擊。", attack.action.label);
+      }
+    }
+    if (primary) {
+      const action = primary.action;
+      const sendsStone = ["021", "026", "030"].includes(serial(s, action.source)) &&
+        has(s, action.targets ?? [], "012") && !has(s, action.targets ?? [], "001") && has(s, s.players[0].deck, "001");
+      const isRevival = has(s, action.targets ?? [], "001") && /復活|從墓地特召|特殊召喚.*墓地/.test(action.label);
+      const title = sendsStone || (onlyEndPhase && stoneReady(s)) ? "用太古的白石在結束階段叫出白龍" :
+        link ? "在這個時機作出回應" : isRevival ? "先把青眼白龍復活到場上" :
+          action.kind === "synchro" || oneStarSynchroSetup(s, action) ? "準備 9 星同步召喚" :
+            action.kind === "set" ? "先佈防，留下反擊機會" : "先建立能進攻的場面";
+      const follow = sendsStone || (stoneReady(s) && nextPhase(action) === "end") ?
+        "結束階段發動太古的白石，從牌組特殊召喚青眼白龍。" : primary.follow;
+      return step(action, title, primary.reason, follow);
+    }
+    if (pass) return step(pass, "先保留反制", "這個時機沒有必要提早交出資源。先讓目前的動作處理，再看對手下一步。");
+    if (transition) return step(phase("end") ?? transition, "推進到下一個可操作時機", phaseStep(s, phase("end") ?? transition));
+    return step(actions[0], "完成目前的操作", explain(s, actions[0]));
+  }
+
+  window.SDRB_DUEL_STRATEGY = { actionGroup, computer, recommend, walkthrough, limitations };
 })();
 
   </script>
@@ -1696,9 +4669,13 @@ window.SDRB_LESSONS = [
   const catalog = new Map(cards.map((card) => [card.code, card]));
   const aliases = new Map(Object.entries(window.SDRB_LESSON_CODES).map(([key, code]) => [code, key]));
   const keyFor = (code) => aliases.get(code) ?? code;
-  const cardFor = (key) => catalog.get(lessonCodes[key] ?? key);
+  const cardFor = (key) => duel?.units[key] ? DUEL.card(duel, key) : catalog.get(lessonCodes[key] ?? key);
   const OPEN = window.SDRB_OPENING;
   const coach = window.SDRB_COACH;
+  const { format: cardText, searchable: cardSearchNames } = window.SDRB_CARD_NAMES;
+  const DUEL = window.SDRB_DUEL;
+  const STRATEGY = window.SDRB_DUEL_STRATEGY;
+  const freePhaseNames = { draw: "抽牌階段", standby: "準備階段", main1: "主階段一", battle: "戰鬥階段", main2: "主階段二", end: "結束階段" };
 
   const phases = [
     ["DP", "抽牌階段"], ["SP", "準備階段"], ["M1", "主階段一"],
@@ -1720,7 +4697,7 @@ window.SDRB_LESSONS = [
   const artGlyphs = { monster: "✦", synchro: "✧", fusion: "✧", link: "✧", spell: "◇", trap: "✷" };
   const zoneLabels = {
     field: "場地區", gy: "墓地", extra: "額外牌組", deck: "主牌組", hand: "手牌",
-    oppGy: "對手墓地", oppDeck: "對手主牌組", oppExtra: "對手額外牌組", oppField: "對手場地區"
+    oppGy: "對手墓地", oppDeck: "對手主牌組", oppExtra: "對手額外牌組", oppField: "對手場地區", banished: "除外區", oppBanished: "對手除外區"
   };
   const tips = {
     normalSummon: "通常召喚（含覆蓋）每回合只有一次。4 星以下不用解放；5–6 星解放 1 隻；7 星以上解放 2 隻。",
@@ -1750,13 +4727,20 @@ window.SDRB_LESSONS = [
   let state;
   let detailKey = null;
   let lastLp = { you: 8000, opp: 8000 };
+  let duel = null;
+  let duelInitial = null;
+  let duelTimeline = [];
+  let duelGuide = null;
+  let available = [];
+  let cpuTimer;
+  const physicalPicks = [];
   const opening = { stage: "call", call: null, coin: null, first: null, chooser: null, hand: [], draw: null, oppHand: [], peek: false, flipping: false, deals: 0, hits: 0 };
 
   // ---------- helpers ----------
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
-    if (text != null) node.textContent = text;
+    if (text != null) node.textContent = cardText(text);
     return node;
   }
 
@@ -1827,16 +4811,17 @@ window.SDRB_LESSONS = [
       next.turn = opening.first ? "你 · 回合 1" : "你 · 回合 2";
       next.phase = opening.first ? "主階段一" : "抽牌階段";
       next.history.push("雙方洗牌，各抽 5 張。");
-      if (opening.draw) next.history.push(`後攻第一回合抽到「${cardFor(keyFor(opening.draw)).zh}」。`);
+      if (opening.draw) next.history.push(`後攻第一回合抽到「${cardFor(keyFor(opening.draw)).en}」。`);
     }
     return next;
   }
 
   function rebuild() {
-    state = mode === "lesson" ? lessonState() : openingState();
+    state = mode === "free" ? duelView() : mode === "lesson" ? lessonState() : openingState();
   }
 
   function oppCount(zone) {
+    if (mode === "free") return cardsIn(zone).length;
     const onField = [...state.positions.values()].filter((where) => /^opp(Set)?\d$/.test(where) || where === "oppGy" || where === "oppField").length;
     if (zone === "oppDeck") return 40 - state.opponentHand - onField;
     if (zone === "oppExtra") return 10;
@@ -1847,7 +4832,7 @@ window.SDRB_LESSONS = [
   function artwork(card, key, extraClass = "") {
     const art = el("span", `card-art ${extraClass}`.trim());
     art.setAttribute("aria-hidden", "true");
-    const tile = artTiles[key];
+    const tile = artTiles[card?.code ? keyFor(card.code) : key];
     if (tile != null) {
       art.classList.add("painted");
       if (tile > 7) art.classList.add("atlas-two");
@@ -1869,21 +4854,22 @@ window.SDRB_LESSONS = [
   function cardNode(key, { faceDown = false } = {}) {
     const card = cardFor(key);
     const defense = state.defense.has(key);
-    const label = faceDown ? `覆蓋的${card.zh}` : defense ? `${card.zh}（守備表示）` : card.zh;
-    const node = button(`playing-card ${card.type}${card.normal ? " normal" : ""}${card.pool === "opponent" ? " rival" : ""}${defense ? " defense" : ""}${faceDown ? " card-back" : ""}`);
+    const secret = mode === "free" && faceDown && duel.units[key].controller === 1;
+    const label = secret ? "對手的覆蓋卡" : faceDown ? `覆蓋的 ${card.en}` : defense ? `${card.en}（守備表示）` : card.en;
+    const node = button(`playing-card${secret ? "" : ` ${card.type}${card.normal ? " normal" : ""}`}${card.pool === "opponent" ? " rival" : ""}${defense ? " defense" : ""}${faceDown ? " card-back" : ""}`);
     node.setAttribute("aria-label", label);
     node.title = label;
     if (!faceDown) {
       const [left, right] = footText(card);
       const foot = el("span", "card-foot");
       foot.append(el("span", "", left), el("span", "", right));
-      node.append(el("span", "card-name", card.zh), artwork(card, key), foot);
+      node.append(el("span", "card-name", card.en), artwork(card, key), foot);
     }
-    bindChoice(node, key);
+    bindChoice(node, key, { secret });
     return node;
   }
 
-  function bindChoice(node, key) {
+  function bindChoice(node, key, { secret = false } = {}) {
     const step = currentStep();
     node.dataset.choice = key;
     if (step?.targets.includes(key)) {
@@ -1891,8 +4877,9 @@ window.SDRB_LESSONS = [
       node.setAttribute("aria-pressed", String(selected.has(key)));
       node.classList.toggle("is-selected", selected.has(key));
     }
-    node.addEventListener("click", () => choose(key));
-    if (cardFor(key)) {
+    if (mode === "free" && available.some((action) => action.actor === 0 && action.source === key)) node.classList.add("can-act");
+    node.addEventListener("click", () => mode === "free" ? chooseDuel(key, secret) : choose(key));
+    if (!secret && cardFor(key)) {
       node.addEventListener("mouseenter", () => showDetail(key));
       node.addEventListener("focus", () => showDetail(key));
     }
@@ -1906,10 +4893,11 @@ window.SDRB_LESSONS = [
       node.setAttribute("aria-hidden", "true");
       return node;
     }
-    const cardEl = cardNode(key, { faceDown: /set\d$/i.test(zone) });
+    const faceDown = mode === "free" ? duel.units[key].position === "set" : /set\d$/i.test(zone);
+    const cardEl = cardNode(key, { faceDown });
     if (arriving.has(key)) cardEl.classList.add("arrived");
     node.append(cardEl);
-    if (/^(mon|opp)\d$/.test(zone)) {
+    if (/^(mon|opp)\d$/.test(zone) && !faceDown) {
       const card = cardFor(key);
       const defense = state.defense.has(key);
       const base = defense ? card.def : card.atk;
@@ -1921,7 +4909,7 @@ window.SDRB_LESSONS = [
 
   function pile(zone, team) {
     const count = zone.startsWith("opp") ? oppCount(zone) : cardsIn(zone).length;
-    if (zone === "field" && count) return slot("field", "player");
+    if (/^(field|oppField)$/.test(zone) && count) return slot(zone, team);
     const node = button(`pile ${team}${count && /deck|extra/i.test(zone) ? " stacked" : ""}`);
     node.setAttribute("aria-label", `${zoneLabels[zone]}，${count} 張`);
     node.title = `${zoneLabels[zone]} · ${count} 張`;
@@ -1957,6 +4945,7 @@ window.SDRB_LESSONS = [
     }
     field.append(place(pile("field", "player"), 4, 1), place(pile("gy", "player"), 4, 7),
       place(pile("extra", "player"), 5, 1), place(pile("deck", "player"), 5, 7));
+    if (mode === "free") field.append(place(pile("oppBanished", "opponent side-pile"), 3, 1), place(pile("banished", "player side-pile"), 3, 7));
     if (mode === "opening" && opening.stage !== "dealt") field.append(coinNode());
   }
 
@@ -2035,21 +5024,33 @@ window.SDRB_LESSONS = [
     const advance = $("advance");
     advance.hidden = !primary;
     if (primary) {
-      advance.replaceChildren(document.createTextNode(primary.label), el("span", "", "→"));
+      advance.replaceChildren(document.createTextNode(cardText(primary.label)), el("span", "", "→"));
       advance.lastElementChild.setAttribute("aria-hidden", "true");
       advance.disabled = Boolean(primary.disabled);
+    }
+    $("duel-options").hidden = mode !== "free";
+    $("duel-live").hidden = mode !== "free";
+    if (mode === "free") {
+      const count = available.filter((action) => action.actor === 0).length;
+      $("duel-options").disabled = count === 0;
+      $("duel-options").textContent = count ? `可用操作 ${count}` : "可用操作";
+      $("duel-live").textContent = cardText(state.history.at(-1) ?? "");
     }
   }
 
   function renderTopbar() {
-    const label = mode === "lesson" ? `第 ${Number(lesson.id)} 課 · ${lesson.title}` : "開局模擬";
-    $("mode-label").textContent = label;
+    updateRotateHint();
+    const label = mode === "free" ? "自由對戰 · HERO 電腦" : mode === "lesson" ? `第 ${Number(lesson.id)} 課 · ${lesson.title}` : "開局模擬";
+    $("mode-label").textContent = cardText(label);
     const scenario = $("scenario");
     scenario.hidden = mode !== "lesson";
     scenario.textContent = `固定情境 · ${lesson.goingFirst ? "你先攻" : "你後攻"} · 手牌已指定`;
     scenario.title = "實際對戰先擲硬幣決定先後攻，雙方洗牌，起手是隨機的。";
     $("open-opening").toggleAttribute("aria-current", mode === "opening");
-    $("undo").disabled = mode !== "lesson" || stepIndex === 0;
+    $("open-duel").toggleAttribute("aria-current", mode === "free");
+    $("undo").disabled = mode === "free" ? !duelTimeline.length : mode !== "lesson" || stepIndex === 0;
+    $("undo").title = mode === "free" ? "回到上一次你的決定" : "上一步";
+    $("restart").title = mode === "free" ? "同樣起手與牌序重練" : "重來";
     $("log").replaceChildren(...(state.history.length ? state.history : ["還沒有操作。"]).map((note) => el("li", "", note)));
   }
 
@@ -2106,6 +5107,7 @@ window.SDRB_LESSONS = [
   }
 
   function startLesson(item) {
+    stopComputer();
     mode = "lesson";
     lesson = item;
     stepIndex = 0;
@@ -2160,6 +5162,7 @@ window.SDRB_LESSONS = [
 
   // ---------- opening ----------
   function startOpening() {
+    stopComputer();
     mode = "opening";
     Object.assign(opening, { stage: "call", call: null, coin: null, first: null, chooser: null, hand: [], draw: null, oppHand: [], peek: false, flipping: false });
     selected.clear();
@@ -2181,7 +5184,11 @@ window.SDRB_LESSONS = [
     }
     render();
     if (opening.flipping) {
-      setTimeout(() => { opening.flipping = false; render({ focus: true }); }, 1150);
+      setTimeout(() => {
+        if (mode !== "opening" || !opening.flipping) return;
+        opening.flipping = false;
+        render({ focus: true });
+      }, 1150);
     } else {
       render({ focus: true });
     }
@@ -2230,7 +5237,7 @@ window.SDRB_LESSONS = [
     if (opening.stage === "call") {
       return {
         chip: "開局 · 1 / 3", title: "先擲硬幣", anchor: coinAnchor, prefer: ["bottom", "top"],
-        body: "實際對戰的第一步：猜硬幣正反面，猜中的一方決定自己要先攻還是後攻。",
+        body: "猜硬幣正反面決定先後攻。若你已抽好實體手牌，可直接按「對打電腦」帶入起手。",
         actions: [{ label: "猜正面", primary: true, onClick: () => callCoin("正面") }, { label: "猜反面", onClick: () => callCoin("反面") }]
       };
     }
@@ -2272,14 +5279,14 @@ window.SDRB_LESSONS = [
       }
       items.push(list);
     }
-    items.push(el("p", "coach-note", `已洗牌 ${opening.deals} 次，其中 ${opening.hits} 次拿到教過的完整路線。`));
+    items.push(el("p", "coach-note", "對打時打開「可用操作」，教學會依這手牌指引你一步步打。"));
     return {
       chip: opening.first ? "你先攻 · 起手 5 張" : "你後攻 · 起手 5 張＋第一抽", wide: true,
-      title: full ? "這手牌能走教過的路線" : found.length ? "有相關的卡，但這回合走不完" : "這手牌沒有教過的路線",
-      body: found.length ? null : "實際對戰常常拿不到完整的組合。點手牌看看每張卡能做什麼；陷阱可以先覆蓋，留到對手回合。",
+      title: full ? "這手牌有熟悉的展開" : "用這手牌繼續打",
+      body: found.length ? null : "沒有現成的兩卡組合時，還能檢索、送墓、佈防或等下一抽。進入對戰就會看到這手牌的選項。",
       items, more: OPEN.oddsText, anchor: () => $("hand"), prefer: ["top"],
       actions: [
-        { label: "同樣先後攻，再洗一次", primary: true, onClick: deal },
+        { label: "用這手牌對打電腦", primary: true, onClick: () => startDuelWithHand(opening.hand, opening.first ? 0 : 1, opening.draw) },
         { label: opening.peek ? "蓋回對手手牌" : "偷看對手手牌（教學用）", onClick: togglePeek },
         { label: "重新擲硬幣", onClick: startOpening }
       ]
@@ -2287,11 +5294,13 @@ window.SDRB_LESSONS = [
   }
 
   function currentPrimary() {
+    if (mode === "free") return duelPrimary();
     const content = mode === "lesson" ? lessonCoach() : openingCoach();
     return content.actions?.find((action) => action.primary) ?? null;
   }
 
   function renderCoach(focus) {
+    if (mode === "free") return;
     const content = mode === "lesson" ? lessonCoach() : openingCoach();
     if (coach.minimized && !focus) return;
     coach.show(content, { focus });
@@ -2306,8 +5315,8 @@ window.SDRB_LESSONS = [
   function detailContent(card, key) {
     const nodes = [];
     nodes.push(artwork(card, key, "detail-art"));
-    nodes.push(el("h2", "detail-name", card.zh));
-    nodes.push(el("p", "detail-meta", [card.en, card.code, card.rarity].filter(Boolean).join(" · ")));
+    nodes.push(el("h2", "detail-name", card.en));
+    nodes.push(el("p", "detail-meta", [card.code, card.rarity].filter(Boolean).join(" · ")));
     const stats = key ? state.stats[key] : null;
     const meta = card.lvl ? [
       `${card.lvl} 星`, attributeText[card.attribute], speciesText[card.species], card.normal ? "通常怪獸" : typeText[card.type],
@@ -2318,7 +5327,9 @@ window.SDRB_LESSONS = [
     nodes.push(el("p", "detail-stats", meta.filter(Boolean).join(" · ")));
     if (card.materials) nodes.push(el("p", "detail-materials", `素材：${card.materials}`));
     nodes.push(el("p", "detail-effect", card.detail));
-    if (card.qty) nodes.push(el("p", "detail-qty", `訓練對手 DI01-AE 收錄 ${card.qty} 張`));
+    const limitation = mode === "free" && STRATEGY.limitations[card.code];
+    if (limitation) nodes.push(el("p", "duel-limitation", `練習版 · ${limitation}`));
+    if (card.qty) nodes.push(el("p", "detail-qty", `DI01-AE 原盒收錄 ${card.qty} 張`));
     if (card.cid) {
       const link = el("a", "detail-link", "Konami 官方卡片資料 ↗");
       link.href = `https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=${card.cid}&request_locale=ae`;
@@ -2331,8 +5342,8 @@ window.SDRB_LESSONS = [
 
   function emptyDetail() {
     const box = el("div", "detail-empty");
-    box.append(el("h2", "", mode === "lesson" ? "跟著提示操作" : "開局模擬"),
-      el("p", "", mode === "lesson"
+    box.append(el("h2", "", mode === "free" ? "自由對戰" : mode === "lesson" ? "跟著提示操作" : "開局模擬"),
+      el("p", "", mode === "free" ? "點卡片看召喚、發動或攻擊選項。也可以開啟「可用操作」或按「提示」找當前場面的打法。" : mode === "lesson"
         ? "金光標示的是這一步要點的卡或區域。把滑鼠移到任何一張卡上，這裡會顯示它的效果。"
         : "先擲硬幣決定先後攻，再洗牌抽起手。發牌後，把滑鼠移到手牌或點一下，這裡會顯示卡片效果。"));
     const legend = el("ul", "detail-legend");
@@ -2351,20 +5362,20 @@ window.SDRB_LESSONS = [
     const card = key ? cardFor(key) : null;
     detailKey = card ? key : null;
     $("detail-body").replaceChildren(...(card ? detailContent(card, key) : [emptyDetail()]));
-    $("sheet-label").textContent = card ? `卡片說明：${card.zh}` : "卡片說明";
+    $("sheet-label").textContent = card ? `卡片說明：${card.en}` : "卡片說明";
     if (open) setSheet(true);
   }
 
   function showZone(zone) {
     detailKey = null;
-    const keys = zone.startsWith("opp") && zone !== "oppGy" ? [] : cardsIn(zone);
+    const keys = zone.startsWith("opp") && !["oppGy", "oppBanished"].includes(zone) ? [] : cardsIn(zone);
     const count = zone.startsWith("opp") ? oppCount(zone) : keys.length;
     const box = el("div", "zone-list");
     box.append(el("h2", "", `${zoneLabels[zone]} · ${count} 張`));
     if (zone === "deck" || zone === "oppDeck") box.append(el("p", "", "主牌組在決鬥中保持隱藏，順序是洗牌後的隨機順序。"));
-    else if (zone === "oppExtra") box.append(el("p", "", "對手額外牌組有 7 隻融合怪獸和 3 隻連結怪獸，可在圖鑑查看。"));
+    else if (zone === "oppExtra") box.append(el("p", "", mode === "free" ? "對手的未公開額外牌組保持隱藏。" : "對手額外牌組有 7 隻融合怪獸和 3 隻連結怪獸，可在圖鑑查看。"));
     else if (!keys.length) box.append(el("p", "", "這個區域目前沒有卡片。"));
-    else for (const key of keys) box.append(button("", cardFor(key).zh, () => showDetail(key)));
+    else for (const key of keys) box.append(button("", cardFor(key).en, () => showDetail(key)));
     $("detail-body").replaceChildren(box);
     $("sheet-label").textContent = zoneLabels[zone];
   }
@@ -2411,7 +5422,7 @@ window.SDRB_LESSONS = [
     const pool = $("card-pool").value;
     const type = $("card-type").value;
     const matched = cards.filter((card) => {
-      const searchable = [card.zh, card.en, card.code, ...(card.aka ?? [])].some((value) => normalize(value).includes(search));
+      const searchable = cardSearchNames(card).some((value) => normalize(value).includes(search));
       return searchable && (pool === "all" || card.pool === pool) && (type === "all" || (type === "extra" ? extraTypes.has(card.type) : card.type === type));
     });
     $("search-count").textContent = `顯示 ${matched.length} / ${cards.length} 張`;
@@ -2419,7 +5430,7 @@ window.SDRB_LESSONS = [
       const node = button(`catalog-card${card.pool === "opponent" ? " rival" : ""}`);
       node.setAttribute("aria-pressed", String(catalogSelected === card.code));
       const badge = `${typeText[card.type]} · ${poolText[card.pool]}${card.qty > 1 ? ` ×${card.qty}` : ""}`;
-      node.append(el("span", "", card.code), el("span", "type-tag", badge), el("strong", "", card.zh), el("small", "", card.en));
+      node.append(el("span", "", card.code), el("span", "type-tag", badge), el("strong", "", card.en));
       node.addEventListener("click", () => {
         catalogSelected = card.code;
         document.querySelectorAll(".catalog-card").forEach((other) => other.setAttribute("aria-pressed", String(other === node)));
@@ -2430,18 +5441,309 @@ window.SDRB_LESSONS = [
     if (!matched.length) $("cards").append(el("p", "empty-result", "沒有符合的卡片，請試試其他卡名、卡號或篩選。"));
   }
 
+  // ---------- live duel ----------
+  function renderPhysicalPicks() {
+    $("duel-resume").hidden = !duel;
+    const order = $("duel-first").value;
+    const maximum = order === "1" ? 6 : 5;
+    const picked = $("duel-picks");
+    picked.replaceChildren(el("span", "", `已選 ${physicalPicks.length} 張`));
+    for (const [index, code] of physicalPicks.entries()) {
+      const item = button("duel-pick", `${index === 5 ? "第一抽 · " : ""}${catalog.get(code).en} ×`, () => {
+        physicalPicks.splice(index, 1);
+        renderPhysicalPicks();
+      });
+      item.setAttribute("aria-label", `移除 ${catalog.get(code).en}`);
+      picked.append(item);
+    }
+    $("duel-custom").disabled = physicalPicks.length < 5 || physicalPicks.length > maximum;
+    const normalize = (input) => input.normalize("NFKC").toLowerCase().replace(/[\s'’–-]/g, "");
+    const query = normalize($("duel-card-search").value);
+    const picker = $("duel-card-picker");
+    const matches = playerCards.filter((card) => card.pool === "fixed" && !extraTypes.has(card.type) &&
+      cardSearchNames(card).some((value) => normalize(value).includes(query)));
+    picker.replaceChildren(...matches.map((card) => {
+      const isPicked = physicalPicks.includes(card.code);
+      const item = button("duel-pick-item", "", () => {
+        if (physicalPicks.length < maximum && !isPicked) physicalPicks.push(card.code);
+        renderPhysicalPicks();
+      });
+      item.disabled = isPicked || physicalPicks.length >= maximum;
+      item.append(el("strong", "", card.en), el("small", "", card.code));
+      return item;
+    }));
+    if (!matches.length) picker.append(el("p", "", "沒有找到符合的卡片。"));
+  }
+
+  function chosenFirst() {
+    const value = $("duel-first").value;
+    return value === "coin" ? OPEN.randomInt(2) : Number(value);
+  }
+
+  function startDuelWithHand(hand, first, firstDraw) {
+    const options = { first, seed: OPEN.randomInt(0x100000000) };
+    if (hand?.length) options.opening = [...hand];
+    if (first === 1 && firstDraw) {
+      const remaining = OPEN.playerDeck.filter((code) => !hand.includes(code) && code !== firstDraw);
+      options.deckOrder = [firstDraw, ...OPEN.shuffle(remaining)];
+    }
+    const next = DUEL.create(options);
+    stopComputer();
+    document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+    coach.close();
+    mode = "free";
+    duel = next;
+    duelInitial = DUEL.snapshot(duel);
+    duelTimeline = [];
+    duelGuide = null;
+    detailKey = null;
+    setSheet(false);
+    renderDuel();
+  }
+
+  function duelView() {
+    const next = emptyState();
+    next.positions.clear();
+    for (const [p, player] of duel.players.entries()) {
+      const zones = p === 0
+        ? { deck: "deck", hand: "hand", extra: "extra", gy: "gy", banished: "banished" }
+        : { deck: "oppDeck", extra: "oppExtra", gy: "oppGy", banished: "oppBanished" };
+      for (const [from, to] of Object.entries(zones)) {
+        for (const key of player[from]) next.positions.set(key, to);
+      }
+      player.mon.forEach((key, index) => { if (key) next.positions.set(key, `${p ? "opp" : "mon"}${index}`); });
+      player.st.forEach((key, index) => { if (key) next.positions.set(key, `${p ? "oppSet" : "set"}${index}`); });
+      if (player.field) next.positions.set(player.field, p ? "oppField" : "field");
+    }
+    for (const key of next.positions.keys()) {
+      const unit = duel.units[key];
+      if (unit.position === "def" || (unit.position === "set" && /^(mon|opp)\d$/.test(next.positions.get(key)))) next.defense.add(key);
+      const card = DUEL.card(duel, key);
+      if (card.atk != null) {
+        next.stats[key] = {
+          atk: DUEL.helpers.atk ? DUEL.helpers.atk(duel, key) : Math.max(0, card.atk + (unit.tempAtk ?? 0)),
+          def: DUEL.helpers.def ? DUEL.helpers.def(duel, key) : Math.max(0, (card.def ?? 0) + (unit.tempDef ?? 0))
+        };
+      }
+    }
+    Object.assign(next, {
+      turn: `${duel.active === 0 ? "你" : "電腦"} · 回合 ${duel.turn}`,
+      phase: duel.pending?.type === "attack" && duel.pending.stage === "damage" ? "傷害步驟" : freePhaseNames[duel.phase],
+      lpYou: duel.players[0].lp, lpOpp: duel.players[1].lp, opponentHand: duel.players[1].hand.length,
+      history: duel.log.slice(-160)
+    });
+    return next;
+  }
+
+  function duelPrimary() {
+    if (duel.winner != null) return { label: "同局重練", onClick: restartDuel };
+    const you = available.filter((action) => action.actor === 0);
+    if (!you.length) return { label: "電腦思考中", disabled: true };
+    const primary = you.find((action) => action.kind === "pass") ??
+      you.find((action) => action.kind === "phase");
+    return you.length === 1 || primary
+      ? { label: (primary ?? you[0]).label, onClick: () => playDuelAction(primary ?? you[0]) }
+      : { label: "選擇操作", onClick: () => showDuelActions() };
+  }
+
+  function chooseDuel(key, secret) {
+    const zoneKeys = zoneLabels[key] ? cardsIn(key) : null;
+    const matching = available.filter((action) => action.actor === 0 &&
+      (action.source === key || zoneKeys?.includes(action.source)));
+    if (secret) {
+      detailKey = null;
+      $("detail-body").replaceChildren(el("p", "duel-limitation", "對手的覆蓋卡還沒有公開。"));
+    } else if (cardFor(key)) {
+      showDetail(key, { open: narrow.matches && !matching.length });
+    } else if (zoneLabels[key]) {
+      showZone(key);
+      if (narrow.matches && !matching.length) setSheet(true);
+    }
+    if (matching.length) showDuelActions(matching, secret ? "對手的覆蓋卡" : cardFor(key)?.en ?? zoneLabels[key]);
+  }
+
+  function walkthroughPanel(plan) {
+    const panel = el("section", "duel-walkthrough");
+    panel.setAttribute("aria-labelledby", "duel-walkthrough-title");
+    const top = el("div", "duel-walkthrough-top");
+    top.append(el("span", "duel-walkthrough-label", "對戰教學"), el("span", "duel-walkthrough-lp", `電腦剩餘 ${state.lpOpp} LP`));
+    const heading = el("h3", "", plan.title);
+    heading.id = "duel-walkthrough-title";
+    panel.append(top, heading);
+    if (plan.action) {
+      const steps = el("ol", "duel-walkthrough-steps");
+      steps.start = duelGuide?.step ?? 1;
+      const item = el("li", "");
+      item.append(el("strong", "", plan.action.label), el("p", "", plan.reason));
+      if (plan.follow) {
+        const next = el("li", "duel-walkthrough-follow");
+        next.append(el("strong", "", "若未被干擾，接著"), el("p", "", plan.follow));
+        steps.append(item, next);
+      } else {
+        steps.append(item);
+      }
+      panel.append(steps);
+      const apply = button("coach-primary duel-walkthrough-apply", "執行這一步並繼續教學", () => {
+        if (!available.includes(plan.action)) return;
+        duelGuide = { step: (duelGuide?.step ?? 1) + 1 };
+        playDuelAction(plan.action, { focusGuide: true });
+      });
+      apply.autofocus = true;
+      panel.append(apply);
+    } else {
+      panel.append(el("p", "duel-walkthrough-status", plan.reason));
+      if (duel.winner != null) panel.append(button("coach-primary", "同局重練", restartDuel));
+      else if (state.history.length) panel.append(el("p", "duel-walkthrough-status", state.history.at(-1)));
+    }
+    return panel;
+  }
+
+  function fillDuelActions(options, scope) {
+    const body = $("duel-action-content");
+    const plan = STRATEGY.walkthrough(duel, available);
+    const other = el("h3", "duel-choice-heading", scope ? `${scope}的操作` : "全部合法操作");
+    body.replaceChildren(walkthroughPanel(plan));
+    const groupMap = new Map();
+    for (const action of options) {
+      const group = action.group || STRATEGY.actionGroup(action);
+      if (!groupMap.has(group)) groupMap.set(group, []);
+      groupMap.get(group).push(action);
+    }
+    if (options.length) body.append(other);
+    for (const [group, actions] of groupMap) {
+      const section = el("section", "duel-action-group");
+      section.append(el("h4", "", group));
+      const list = el("div", "duel-action-list");
+      section.append(list);
+      const addPage = (start = 0) => {
+        const end = Math.min(start + 30, actions.length);
+        for (const action of actions.slice(start, end)) {
+          const row = button("duel-action-row", "", () => {
+            $("duel-action-dialog").close();
+            playDuelAction(action);
+          });
+          row.append(el("strong", "", action.label));
+          if (action.advice) row.append(el("small", "", action.advice));
+          list.append(row);
+        }
+        if (end < actions.length) {
+          const more = button("subtle", `展開其他 ${actions.length - end} 個選項`, () => { more.remove(); addPage(end); });
+          list.append(more);
+        }
+      };
+      addPage();
+      body.append(section);
+    }
+  }
+
+  function showDuelActions(options = available.filter((action) => action.actor === 0), scope = null) {
+    if (mode !== "free" || !options.length) return;
+    duelGuide = null;
+    fillDuelActions(options, scope);
+    openDialog("duel-action-dialog");
+    $("duel-action-dialog").scrollTop = 0;
+  }
+
+  function showDuelCoach() {
+    if (mode !== "free") return;
+    const plan = STRATEGY.recommend(duel, available);
+    const items = [];
+    if (plan.routes.length) {
+      const list = el("ul", "coach-list");
+      for (const route of plan.routes) {
+        const row = el("li", "");
+        row.append(el("strong", "", route.action.label), el("span", "", route.reason));
+        if (route.follow) row.append(el("span", "", `接著可考慮：${route.follow}`));
+        row.append(button("text-button", "執行這一步", () => playDuelAction(route.action)));
+        list.append(row);
+      }
+      items.push(list);
+    }
+    coach.show({ chip: "即時戰術", title: plan.title, body: plan.body, items, wide: true,
+      anchor: () => $("hint-toggle"), prefer: ["left", "top"], actions: [] }, { focus: true });
+  }
+
+  function stopComputer() {
+    clearTimeout(cpuTimer);
+    cpuTimer = null;
+  }
+
+  function renderDuel(moved = [], focusGuide = false) {
+    available = DUEL.actions(duel);
+    render({ moves: moved });
+    const guideDialog = $("duel-action-dialog");
+    if (duelGuide && guideDialog.open) {
+      fillDuelActions(available.filter((action) => action.actor === 0), null);
+      if (focusGuide || document.activeElement === $("duel-action-content")) {
+        guideDialog.scrollTop = 0;
+        (guideDialog.querySelector(".duel-walkthrough-apply") ?? $("duel-action-content")).focus({ preventScroll: true });
+      }
+    } else if (duel.winner != null) {
+      showDuelCoach();
+    }
+    if (duel.winner != null || !available.length || available[0].actor !== 1) return;
+    cpuTimer = setTimeout(() => {
+      cpuTimer = null;
+      if (mode === "free") playDuelAction(STRATEGY.computer(duel, available));
+    }, reduced() ? 45 : 330);
+  }
+
+  function playDuelAction(action, { focusGuide = false } = {}) {
+    if (!action || mode !== "free" || !available.includes(action)) return;
+    if (action.actor === 0) duelTimeline.push(DUEL.snapshot(duel));
+    const old = state.positions;
+    DUEL.perform(duel, action);
+    coach.close();
+    detailKey = null;
+    if ($("detail").classList.contains("open")) setSheet(false);
+    const moved = [...duelView().positions].filter(([key, location]) =>
+      old.get(key) !== location && /^(hand|mon\d|opp\d|set\d|oppSet\d|field|oppField)$/.test(location)).map(([key]) => key);
+    renderDuel(moved, focusGuide);
+  }
+
+  function restoreDuel(snapshot) {
+    stopComputer();
+    duelGuide = null;
+    $("duel-action-dialog").close();
+    duel = snapshot;
+    detailKey = null;
+    coach.close();
+    renderDuel();
+  }
+
+  function restartDuel() {
+    duelTimeline = [];
+    restoreDuel(DUEL.snapshot(duelInitial));
+  }
+
   // ---------- wiring ----------
   $("advance").addEventListener("click", () => currentPrimary()?.onClick());
-  $("hint-toggle").addEventListener("click", () => (coach.minimized ? coach.restore() : renderCoach(true)));
+  $("hint-toggle").addEventListener("click", () => (mode === "free" ? showDuelCoach() : coach.minimized ? coach.restore() : renderCoach(true)));
+  $("open-duel").addEventListener("click", () => { renderPhysicalPicks(); openDialog("duel-setup"); });
+  $("duel-first").addEventListener("change", renderPhysicalPicks);
+  $("duel-card-search").addEventListener("input", renderPhysicalPicks);
+  $("duel-random").addEventListener("click", () => startDuelWithHand(null, chosenFirst()));
+  $("duel-custom").addEventListener("click", () => startDuelWithHand(physicalPicks.slice(0, 5), chosenFirst(), physicalPicks[5]));
+  $("duel-resume").addEventListener("click", () => {
+    $("duel-setup").close();
+    if (mode === "free") return;
+    mode = "free";
+    detailKey = null;
+    coach.close();
+    renderDuel();
+  });
+  $("duel-options").addEventListener("click", () => showDuelActions());
+  $("duel-action-dialog").addEventListener("close", (event) => { if (!event.currentTarget.open) duelGuide = null; });
   $("open-opening").addEventListener("click", startOpening);
   $("home").addEventListener("click", (event) => { event.preventDefault(); startOpening(); });
   $("undo").addEventListener("click", () => {
+    if (mode === "free" && duelTimeline.length) { restoreDuel(duelTimeline.pop()); return; }
     if (mode !== "lesson" || stepIndex === 0) return;
     stepIndex -= 1;
     selected.clear();
     render({ focus: true });
   });
-  $("restart").addEventListener("click", () => (mode === "lesson" ? startLesson(lesson) : startOpening()));
+  $("restart").addEventListener("click", () => (mode === "free" ? restartDuel() : mode === "lesson" ? startLesson(lesson) : startOpening()));
   $("sheet-toggle").addEventListener("click", () => setSheet(!$("detail").classList.contains("open")));
   $("reset-tips").addEventListener("click", () => { coach.resetTips(); $("reset-tips").textContent = "小提醒已重設"; });
   document.querySelectorAll("[data-dialog]").forEach((node) => node.addEventListener("click", () => {
@@ -2465,7 +5767,7 @@ window.SDRB_LESSONS = [
   function updateRotateHint() {
     let dismissed = false;
     try { dismissed = sessionStorage.getItem(rotateKey) === "1"; } catch { /* ignore */ }
-    $("rotate-hint").hidden = !portrait.matches || dismissed;
+    $("rotate-hint").hidden = mode === "free" || !portrait.matches || dismissed;
   }
   $("rotate-dismiss").addEventListener("click", () => {
     try { sessionStorage.setItem(rotateKey, "1"); } catch { /* ignore */ }

@@ -27,7 +27,7 @@
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
-    if (text != null) node.textContent = text;
+    if (text != null) node.textContent = window.SDRB_CARD_NAMES.format(text);
     return node;
   }
 
@@ -122,7 +122,7 @@
     if (content.body && !folded) bubble.append(el("p", "coach-body", content.body));
     if (content.hint) {
       const hint = el("p", "coach-hint");
-      hint.append(el("span", "", "✦"), document.createTextNode(content.hint));
+      hint.append(el("span", "", "✦"), document.createTextNode(window.SDRB_CARD_NAMES.format(content.hint)));
       bubble.append(hint);
     }
     for (const node of content.items ?? []) bubble.append(node);
@@ -174,11 +174,19 @@
     bubble.querySelector(".coach-title")?.focus({ preventScroll: true });
   }
 
+  function close() {
+    current = null;
+    minimized = false;
+    bubble.hidden = true;
+    document.body.classList.remove("coach-minimized");
+    hideTip();
+  }
+
   function shake(message) {
     if (!current) return;
     if (minimized) restore();
     const feedback = bubble.querySelector(".coach-feedback");
-    feedback.textContent = message;
+    feedback.textContent = window.SDRB_CARD_NAMES.format(message);
     feedback.hidden = false;
     bubble.classList.remove("shake");
     void bubble.offsetWidth;
@@ -242,7 +250,7 @@
   });
 
   window.SDRB_COACH = {
-    show, reposition, minimize, restore, shake, clearFeedback, tip, resetTips,
+    show, reposition, minimize, restore, close, shake, clearFeedback, tip, resetTips,
     get minimized() { return minimized; },
     get tipsOff() { return seen.off; }
   };

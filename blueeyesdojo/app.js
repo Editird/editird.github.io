@@ -1025,7 +1025,7 @@
     if (duel.winner != null || !available.length || available[0].actor !== 1) return;
     cpuTimer = setTimeout(() => {
       cpuTimer = null;
-      if (mode === "free") playDuelAction(STRATEGY.computer(duel, available));
+      if (mode === "free") playDuelAction(STRATEGY.computer(duel, available, $("duel-difficulty").value));
     }, reduced() ? 45 : 330);
   }
 

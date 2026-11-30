@@ -49,7 +49,7 @@
     return -18 - (enemy - atk) / 200;
   }
 
-  function computer(s, actions) {
+  function computer(s, actions, level = "hard") {
     const p = 1;
     function score(action) {
       const spell = c(s, action.source);
@@ -85,7 +85,20 @@
       if (serial(s, action.source) === "020" && !s.players[1].normalUsed && units(s, 1).length === 0) return 14;
       return action.score ?? 10;
     }
-    return [...actions].sort((a, b) => score(b) - score(a))[0];
+    const ranked = actions.map((action) => ({ action, value: score(action) })).sort((a, b) => b.value - a.value);
+    if (level === "hard") return ranked[0].action;
+    // Lower levels: the CPU often lets your plays resolve unanswered and sometimes picks a weaker sensible move.
+    const pass = ranked.find((entry) => entry.action.kind === "pass");
+    if (s.active !== p && pass && Math.random() >= (level === "normal" ? 0.4 : 0)) return pass.action;
+    const tune = level === "easy" ? { stop: 0.6, slip: 0.5 } : { stop: 0.35, slip: 0.45 };
+    // Ends the main phase early: the CPU plays fewer cards per turn.
+    const advance = ranked.find((entry) => entry.action.kind === "phase");
+    if (s.active === p && s.phase.startsWith("main") && advance && ranked[0].action.kind !== "attack" && ranked[0].action.kind !== "phase" && Math.random() < tune.stop) return advance.action;
+    if (Math.random() < tune.slip) {
+      const options = ranked.filter((entry) => entry.value > 0 && entry.action.kind !== "pass");
+      if (options.length > 1) return options[Math.floor(Math.random() * options.length)].action;
+    }
+    return ranked[0].action;
   }
 
   function evaluate(s) {
